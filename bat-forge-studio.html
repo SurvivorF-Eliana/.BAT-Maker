@@ -1693,6 +1693,7 @@
       const blk = state.blocks.find(x => x.id === selectedBlockId);
       if (!blk) {
         host.innerHTML = '<div class="empty-state">Choose an action above to edit its settings. Add an action to get started.</div>';
+        applyLanguage();
         return;
       }
       host.innerHTML = `
@@ -1725,6 +1726,7 @@
       if (state.blocks.length === 0) {
         container.innerHTML = '<div class="empty-state">No actions yet. Choose an action above or start from a template.</div>';
         renderStepInspector();
+        applyLanguage();
         return;
       }
       state.blocks.forEach((blk, idx) => {
