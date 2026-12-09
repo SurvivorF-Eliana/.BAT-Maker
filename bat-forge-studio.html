@@ -739,6 +739,51 @@
     .step-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .tip { display:inline-grid; place-items:center; width:15px; height:15px; border:1px solid var(--sub); border-radius:50%; color:var(--sub); font-size:9px; cursor:help; margin-left:4px; }
 
+  
+    /* ===== GUIDE MODAL RESTORE ===== */
+    [hidden] { display:none !important; }
+    .guide-overlay {
+      position:fixed; inset:0; z-index:10000; display:none;
+      place-items:center; padding:24px;
+      background:rgba(3,7,12,.76); backdrop-filter:blur(7px);
+    }
+    .guide-overlay.open { display:grid; }
+    .guide-dialog {
+      width:min(680px,calc(100vw - 36px));
+      max-height:min(82vh,720px); overflow:auto;
+      padding:20px; background:var(--surface); color:var(--text);
+      border:1px solid var(--border); border-radius:14px;
+      box-shadow:0 24px 80px rgba(0,0,0,.62);
+    }
+    .guide-dialog .card-head { display:flex; align-items:center; justify-content:space-between; }
+    .guide-dialog h2 { margin:0; color:var(--accent); font-size:15px; }
+    .guide-tabs { display:flex; gap:7px; margin:14px 0; }
+    .guide-tabs button {
+      border:1px solid var(--border); background:var(--item); color:var(--text);
+      padding:8px 13px; border-radius:7px; cursor:pointer; font:600 11px var(--font-ui);
+    }
+    .guide-tabs button.active { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+    .guide-content { font-size:12px; line-height:1.65; color:var(--text); }
+    .guide-content h3 { color:var(--accent); font-size:11px; margin:14px 0 5px; }
+    .guide-content p { margin:7px 0; color:var(--sub); }
+    .guide-content code { color:var(--accent); font-family:var(--font-mono); }
+    @media(max-width:700px) {
+      .guide-overlay { padding:10px; }
+      .guide-dialog { width:100%; max-height:88vh; padding:14px; }
+    }
+
+    /* ===== ACTION LIST / INSPECTOR SPACING REPAIR ===== */
+    @media(min-width:1121px) {
+      .workspace > .col:first-child > section:nth-child(3) {
+        align-self:start; height:auto; max-height:100%;
+      }
+      #blocksList {
+        flex:0 1 auto; max-height:min(36vh,360px);
+        overflow:auto; scrollbar-gutter:stable;
+      }
+      #stepInspector { margin-top:8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1669,6 +1714,7 @@
           renderBlocks();
         });
       });
+      applyLanguage();
     }
 
     function renderBlocks() {
@@ -1715,6 +1761,7 @@
       });
       renderStepInspector();
       applyBlockFilter();
+      applyLanguage();
     }
 
     function updateLineNumbers(text) {
@@ -1913,24 +1960,33 @@
     const UI_TEXT = {"Windows Batch Script Builder":"Generador de scripts Batch para Windows","Visual block composer · Live linter · CRLF export · 100% offline":"Constructor visual · Analizador en vivo · Exportación CRLF · 100% offline","Theme":"Tema","Neumorph":"Neumorfismo","Flat":"Plano","Export JSON":"Exportar JSON","Import JSON":"Importar JSON","Copy .bat":"Copiar .bat","Download .bat":"Descargar .bat","? Guide":"? Guía","1. Quick Templates":"1. Plantillas rápidas","— Saved Scripts —":"— Scripts guardados —","Save":"Guardar","Del":"Borrar","Blank Tactical":"Plantilla vacía","Base limpia + UTF-8":"Base limpia + UTF-8","Robocopy Backup":"Copia de seguridad Robocopy","Espejo / incremental con log":"Espejo / incremental con registro","Source Bundle":"Paquete de código","Junta código a un .txt":"Reúne código en un .txt","Server Watchdog":"Vigilancia del servidor","Auto-restart si cae .exe":"Reinicio automático si cae el .exe","Multi-App Launch":"Lanzador de aplicaciones","Abre apps y carpetas":"Abre aplicaciones y carpetas","Logs & Temp Clean":"Limpieza de registros y temporales","Borra .rpt/.log/.tmp viejos":"Borra archivos antiguos","2. Script Header & Environment":"2. Archivo y entorno","Output File":"Archivo de salida","Console Title":"Título de consola","End Behavior":"Al finalizar","Pause (press any key)":"Pausar (presioná una tecla)","Wait 5s & Exit":"Esperar 5 s y salir","Exit Immediately":"Salir inmediatamente","Suppress command echo":"Ocultar comandos","UTF-8 encoding (acentos/ñ)":"Codificación UTF-8 (acentos/ñ)","Work in script folder":"Usar carpeta del script","Delayed expansion":"Expansión retardada","Require Admin (UAC)":"Requerir administrador (UAC)","Clear screen on start":"Limpiar pantalla al iniciar","3. Build your script":"3. Construí tu script","3. Command Blocks":"3. Bloques de comandos","Clear All":"Borrar todo","Find a step":"Buscar una acción","Search steps…":"Buscar acciones…","Choose an action":"Elegí una acción","Add the things you want the BAT to do.":"Agregá lo que querés que haga el BAT.","Set the details":"Configurá los detalles","Fill in the fields. You don't need to write code.":"Completá los campos. No necesitás escribir código.","Download your BAT":"Descargá tu BAT","Check the preview, then use Download .bat.":"Revisá la vista previa y descargá el .bat.","Start with the common actions below. Each one becomes a step in your script. Use the arrows to change the order.":"Empezá con las acciones habituales. Cada una será un paso del script. Usá las flechas para cambiar el orden.","+ Show a message":"+ Mostrar un mensaje","+ Ask for input":"+ Pedir un dato","+ Check a file or folder":"+ Comprobar archivo o carpeta","+ Copy files":"+ Copiar archivos","+ Open something":"+ Abrir algo","+ Wait":"+ Esperar","Advanced actions · for more control":"Acciones avanzadas · más opciones","+ Delete files":"+ Eliminar archivos","+ Close a program":"+ Cerrar un programa","+ Repeat for files":"+ Repetir por archivos","+ Create a menu":"+ Crear un menú","+ PowerShell command":"+ Comando PowerShell","+ Raw Batch code":"+ Código Batch manual","Live .BAT Output":"Vista previa del .BAT","Builder Sync":"Sincronizar constructor","Manual Edit":"Edición manual","Find in script… (Ctrl+F)":"Buscar en el script… (Ctrl+F)","Find next":"Siguiente","Replace with…":"Reemplazar por…","Replace":"Reemplazar","Format":"Formato","Word wrap: Off":"Ajuste de línea: No","Word wrap: On":"Ajuste de línea: Sí","Static Safety Audit":"Auditoría de seguridad estática","Analysis only · Nothing is executed":"Solo análisis · No se ejecuta nada","HIGH RISK":"RIESGO ALTO","WARNINGS":"ADVERTENCIAS","VARIABLES":"VARIABLES","Variable Explorer":"Explorador de variables","Assignments and references":"Asignaciones y referencias","Batch Safety & Syntax Linter":"Analizador de sintaxis y seguridad Batch","ENGINE READY":"MOTOR LISTO","STATIC ANALYSIS · OFFLINE WORKSPACE":"ANÁLISIS ESTÁTICO · ENTORNO OFFLINE","Style":"Estilo","Standard Line":"Línea estándar","Boxed Banner":"Cartel enmarcado","Empty Line (echo.)":"Línea vacía (echo.)","Message Text":"Texto del mensaje","Mode":"Modo","Static Value":"Valor fijo","User Input (/p)":"Dato ingresado por usuario (/p)","Variable Name":"Nombre de variable","Prompt Text":"Texto de solicitud","Value":"Valor","Condition":"Condición","IF NOT EXIST":"SI NO EXISTE","IF EXIST":"SI EXISTE","Target File / Folder":"Archivo o carpeta objetivo","Command if True":"Comando si se cumple","Engine":"Método","Robocopy /E (Incremental)":"Robocopy /E (incremental)","Robocopy /MIR (Mirror)":"Robocopy /MIR (espejo)","XCOPY Folder":"Carpeta XCOPY","COPY Single File":"Copiar un archivo","Source":"Origen","Destination":"Destino","Exclude Directories (/XD, space-separated)":"Excluir carpetas (/XD, separadas por espacios)","File / Wildcard Pattern":"Archivo / patrón comodín","Scope":"Alcance","Current folder only (/F /Q)":"Solo carpeta actual (/F /Q)","Recursive subfolders (/F /S /Q)":"También subcarpetas (/F /S /Q)","Path":"Ruta","Arguments":"Argumentos","Wait for app to close":"Esperar a que cierre la aplicación","Process Image Name":"Nombre del proceso","Force close (/F /T)":"Forzar cierre (/F /T)","Seconds":"Segundos","File Pattern":"Patrón de archivos","Recursive":"Recursivo","Command to run for each file":"Comando para cada archivo","PowerShell Command":"Comando PowerShell","Custom Batch Code":"Código Batch personalizado","No blocks yet. Add a command block above or pick a Quick Template.":"Todavía no hay bloques. Agregá una acción o elegí una plantilla.","No high-risk patterns detected by the static checks.":"El análisis estático no detectó patrones de riesgo alto.","This is heuristic analysis, not a guarantee that a script is safe.":"Es un análisis heurístico, no garantiza que el script sea seguro.","No variables detected. Add SET statements or %VARIABLE% references.":"No se detectaron variables. Agregá instrucciones SET o referencias %VARIABLE%.","BAT//FORGE Guide":"Guía de BAT//FORGE","Close ✕":"Cerrar ✕","Beginner":"Principiante","Technical":"Técnica","Build your first BAT":"Creá tu primer BAT","Pick a template or start blank. A template is a ready-made starting point.":"Elegí una plantilla o empezá de cero. Una plantilla es un punto de partida listo para usar.","Add actions such as showing a message, copying files or opening an app.":"Agregá acciones como mostrar mensajes, copiar archivos o abrir aplicaciones.","Fill in the fields. The code preview updates automatically.":"Completá los campos. La vista previa del código se actualiza automáticamente.","Check warnings, then choose Download .bat. Run the file only if you trust what it does.":"Revisá las advertencias y elegí Descargar .bat. Ejecutalo solo si confiás en lo que hace.","What is a block?":"¿Qué es un bloque?","A block is one task in your script. The arrows change its order. ON/OFF temporarily enables or disables it. + duplicates it. ✕ removes it.":"Un bloque es una tarea del script. Las flechas cambian el orden. ON/OFF lo activa o desactiva. + lo duplica. ✕ lo elimina.","Execution model":"Modelo de ejecución","Blocks are converted into Windows CMD/Batch commands. Builder Sync regenerates the preview from the visual blocks; Manual Edit lets you modify the generated source directly.":"Los bloques se convierten en comandos CMD/Batch de Windows. Sincronizar reconstruye la vista previa; Edición manual permite modificar el código directamente.","Important flags":"Opciones importantes","The Safety Audit is heuristic static analysis. It does not execute the BAT and cannot prove a script is safe. Review destructive operations and external commands before running.":"La auditoría usa análisis estático heurístico. No ejecuta el BAT ni puede garantizar que sea seguro. Revisá operaciones destructivas y comandos externos antes de ejecutarlo."};
     Object.assign(UI_TEXT, {"Echo / Banner":"Mensaje / cartel","Set Variable":"Definir variable","Check Path / File":"Comprobar ruta / archivo","Copy / Robocopy":"Copiar / Robocopy","Delete Files":"Eliminar archivos","Start App / File":"Abrir aplicación / archivo","Kill Process":"Cerrar proceso","Timeout / Delay":"Espera / retraso","FOR File Loop":"Bucle FOR de archivos","Choice Menu":"Menú de opciones","PowerShell One-Liner":"Comando PowerShell","Raw Batch Code":"Código Batch manual","Displays a message in the command window.":"Muestra un mensaje en la ventana de comandos.","Stores a value or asks the person running the script to type one.":"Guarda un valor o solicita que la persona escriba uno.","Checks whether a file or folder exists.":"Comprueba si existe un archivo o una carpeta.","Copies files or folders. Mirror mode can also delete destination files that are not in the source.":"Copia archivos o carpetas. El modo espejo también puede borrar archivos exclusivos del destino.","Deletes files matching the selected path or pattern. Check the target carefully.":"Elimina archivos según la ruta o patrón. Revisá cuidadosamente el destino.","Opens a program, file, or folder.":"Abre un programa, archivo o carpeta.","Attempts to close a running program.":"Intenta cerrar un programa en ejecución.","Pauses the script for the selected number of seconds.":"Pausa el script durante los segundos indicados.","Repeats a command for each matching file.":"Repite un comando por cada archivo coincidente.","Shows a numbered menu and runs the selected action.":"Muestra un menú numerado y ejecuta la opción elegida.","Runs a PowerShell command from the Batch script.":"Ejecuta un comando PowerShell desde el script Batch.","Inserts commands exactly as written.":"Inserta los comandos tal como fueron escritos.","Synced with visual blocks":"Sincronizado con los bloques visuales","Manual raw override active":"Edición manual activa","No high-risk patterns detected by the static checks.":"El análisis estático no detectó patrones de riesgo alto.","HIGH RISK":"RIESGO ALTO","REVIEW":"REVISAR","PASS":"APROBADO"});
     Object.assign(UI_TEXT, {"Step settings":"Configuración del paso","Select an action to edit its settings.":"Seleccioná una acción para editar su configuración.","Choose an action above to edit its settings. Add an action to get started.":"Elegí una acción para editarla. Agregá una acción para empezar.","No actions yet. Choose an action above or start from a template.":"Todavía no hay acciones. Elegí una arriba o empezá con una plantilla.","Display a message":"Mostrar un mensaje","Ask for ":"Pedir ","If exists: ":"Si existe: ","If missing: ":"Si falta: ","Delete ":"Eliminar ","Open ":"Abrir ","Close ":"Cerrar ","Wait ":"Esperar ","Repeat for ":"Repetir para ","Show a choice menu":"Mostrar un menú de opciones","PowerShell command":"Comando PowerShell","Custom Batch commands":"Comandos Batch personalizados"});
+    Object.assign(UI_TEXT, {"1. Pick a template or start blank. A template is a ready-made starting point.":"1. Elegí una plantilla o empezá de cero. Una plantilla es una base lista para usar.","2. Add actions such as showing a message, copying files or opening an app.":"2. Agregá acciones, como mostrar un mensaje, copiar archivos o abrir una aplicación.","3. Fill in the fields. The code preview updates automatically.":"3. Completá los campos. La vista previa del código se actualiza automáticamente.","4. Check warnings, then choose Download .bat. Run the file only if you trust what it does.":"4. Revisá las advertencias y descargá el .bat. Ejecutalo solo si confiás en lo que hace.","A block is one task in your script. The arrows change its order. ON/OFF temporarily enables or disables it. + duplicates it. ✕ removes it.":"Un bloque es una tarea del script. Las flechas cambian su orden. ON/OFF lo activa o desactiva. + lo duplica. ✕ lo elimina.","Pick a template or start blank. A template is a ready-made starting point.":"Elegí una plantilla o empezá de cero. Una plantilla es una base lista para usar.","Add actions such as showing a message, copying files or opening an app.":"Agregá acciones, como mostrar un mensaje, copiar archivos o abrir una aplicación.","Fill in the fields. The code preview updates automatically.":"Completá los campos. La vista previa del código se actualiza automáticamente.","Check warnings, then choose Download .bat. Run the file only if you trust what it does.":"Revisá las advertencias y descargá el .bat. Ejecutalo solo si confiás en lo que hace."});
     let uiLanguage = localStorage.getItem('bat_forge_language') || 'en';
+
     function applyLanguage() {
       const lang = uiLanguage;
-      const map = lang === 'es' ? UI_TEXT : {};
+      const map = lang === 'es'
+        ? UI_TEXT
+        : Object.fromEntries(Object.entries(UI_TEXT).map(([en, es]) => [es, en]));
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => {
-        const raw=node.nodeValue, trimmed=raw.trim();
-        if(map[trimmed]) node.nodeValue=raw.replace(trimmed,map[trimmed]);
+        const raw = node.nodeValue;
+        const trimmed = raw.trim();
+        if (map[trimmed]) node.nodeValue = raw.replace(trimmed, map[trimmed]);
       });
-      document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
-        ['placeholder','title','aria-label'].forEach(attr=>{
-          const value=el.getAttribute(attr); if(value && map[value]) el.setAttribute(attr,map[value]);
+      document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+        ['placeholder','title','aria-label'].forEach(attr => {
+          const value = el.getAttribute(attr);
+          if (value && map[value]) el.setAttribute(attr, map[value]);
         });
       });
-      const select=document.getElementById('languageSelect'); if(select) select.value=lang;
-      document.documentElement.lang=lang;
+      const select = document.getElementById('languageSelect');
+      if (select) select.value = lang;
+      document.documentElement.lang = lang;
     }
+
     function setGuideTab(tab) {
       document.querySelectorAll('[data-guide-tab]').forEach(b=>b.classList.toggle('active',b.dataset.guideTab===tab));
       document.getElementById('guideBeginner').hidden=tab!=='beginner';
@@ -1946,7 +2002,7 @@
         uiLanguage=e.target.value; localStorage.setItem('bat_forge_language',uiLanguage);
         applyLanguage(); renderBlocks(); updateOutputOnly(); applyLanguage();
       });
-      document.getElementById('helpGuideBtn').addEventListener('click',()=>{document.getElementById('helpOverlay').classList.add('open');setGuideTab('beginner');});
+      document.getElementById('helpGuideBtn').addEventListener('click',()=>{document.getElementById('helpOverlay').classList.add('open');setGuideTab('beginner');applyLanguage();});
       document.getElementById('closeGuideBtn').addEventListener('click',()=>document.getElementById('helpOverlay').classList.remove('open'));
       document.getElementById('helpOverlay').addEventListener('click',e=>{if(e.target.id==='helpOverlay') e.currentTarget.classList.remove('open');});
       document.querySelectorAll('[data-guide-tab]').forEach(b=>b.addEventListener('click',()=>setGuideTab(b.dataset.guideTab)));
