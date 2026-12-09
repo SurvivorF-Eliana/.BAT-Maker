@@ -487,6 +487,104 @@
       .sticky-col { position: static; }
       .tpl-grid { grid-template-columns: repeat(2, 1fr); }
     }
+  
+    /* ===== BAT//FORGE 2.0 WORKSPACE ===== */
+    body {
+      background:
+        radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 34%),
+        var(--bg);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      padding: 10px clamp(12px, 2vw, 28px);
+    }
+    .brand-logo { border-radius: 5px; letter-spacing: .08em; }
+    .brand-title { letter-spacing: .015em; }
+    .workspace {
+      max-width: 1900px;
+      grid-template-columns: minmax(340px, .9fr) minmax(520px, 1.35fr);
+      gap: 14px;
+      padding: 14px clamp(12px, 2vw, 28px) 32px;
+      align-items: start;
+    }
+    .col { gap: 14px; }
+    .card {
+      border-radius: 12px; padding: 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.16), var(--neu-raised);
+    }
+    .card-head { position: relative; }
+    .card-title { letter-spacing: .11em; }
+    .sticky-col { top: 76px; }
+    .code-shell { min-height: 520px; max-height: 70vh; border-radius: 9px; }
+    #codeArea { tab-size: 2; }
+    .ide-statusbar {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:7px 16px; background:#0a0e14; border-top:1px solid var(--border);
+      color:#91a0b5; font:10px var(--font-mono); letter-spacing:.04em;
+    }
+    .ide-statusbar .live { color:var(--ok); }
+    .editor-tools {
+      display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+      padding:9px; border:1px solid var(--border); border-radius:9px;
+      background:var(--muted);
+    }
+    .editor-tools .inp { flex:1 1 145px; min-width:110px; }
+    .tool-btn {
+      border:1px solid var(--border); border-radius:7px; background:var(--item);
+      color:var(--text); padding:6px 9px; font:700 10px var(--font-ui); cursor:pointer;
+    }
+    .tool-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .tool-btn.primary { background:var(--accent); color:var(--accent-text); border-color:transparent; }
+    .tool-btn:focus-visible, .btn:focus-visible, .add-chip:focus-visible, .tpl-btn:focus-visible {
+      outline:2px solid var(--accent); outline-offset:2px;
+    }
+    .diagnostic-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .diag-stat { background:var(--item); border:1px solid var(--border); border-radius:8px; padding:9px 10px; }
+    .diag-stat strong { display:block; font:800 18px var(--font-mono); color:var(--text); }
+    .diag-stat span { color:var(--sub); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+    .audit-list { display:flex; flex-direction:column; gap:6px; }
+    .audit-item { display:flex; gap:9px; align-items:flex-start; padding:9px 10px; border:1px solid var(--border); border-left:3px solid var(--warn); border-radius:8px; background:var(--item); font-size:11px; }
+    .audit-item.high { border-left-color:var(--danger); }
+    .audit-item.info { border-left-color:var(--ok); }
+    .audit-item b { min-width:54px; font:800 9px var(--font-mono); letter-spacing:.06em; }
+    .audit-item p { margin:0; color:var(--text); }
+    .audit-item small { display:block; color:var(--sub); margin-top:3px; }
+    .variable-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .variable-item { display:flex; justify-content:space-between; gap:8px; padding:7px 9px; border:1px solid var(--border); border-radius:7px; background:var(--muted); font:10px var(--font-mono); }
+    .variable-item code { color:var(--accent); overflow-wrap:anywhere; }
+    .variable-item span { color:var(--sub); white-space:nowrap; }
+    .section-note { color:var(--sub); font-size:10px; }
+    .palette-search { max-width:260px; }
+    .block-card[hidden], .add-chip[hidden] { display:none !important; }
+    .empty-state { color:var(--sub); font-size:11px; padding:12px; text-align:center; }
+    .topbar-actions { gap:6px; }
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns:1fr; }
+      .sticky-col { position:static; }
+      .code-shell { min-height:420px; max-height:65vh; }
+    }
+    @media (max-width: 640px) {
+      .topbar { align-items:flex-start; }
+      .topbar-actions { width:100%; }
+      .topbar-actions .btn { flex:1; justify-content:center; }
+      .workspace { padding:10px 9px 24px; gap:10px; }
+      .card { padding:11px; }
+      .grid-3, .grid-2, .flags-grid, .variable-list { grid-template-columns:1fr; }
+      .tpl-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .saved-row { flex-wrap:wrap; }
+      .saved-row .sel { flex:1; min-width:150px; }
+      .code-shell { min-height:360px; max-height:58vh; }
+      #codeArea { font-size:11px; padding:10px; }
+      .line-nums { min-width:32px; padding:10px 6px; font-size:10px; }
+      .diagnostic-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .diag-stat { padding:7px; }
+      .diag-stat strong { font-size:15px; }
+      .editor-tools { gap:5px; }
+      .ide-statusbar { padding:7px 10px; font-size:9px; }
+    }
+
   </style>
 </head>
 <body>
@@ -593,6 +691,12 @@
           <button id="clearBlocksBtn" class="btn sm danger" type="button">Clear All</button>
         </div>
 
+
+        <div class="field">
+          <label for="blockSearch">Filter command blocks</label>
+          <input id="blockSearch" class="inp palette-search" type="search" placeholder="Search blocks by type or content…">
+        </div>
+
         <div class="palette-bar">
           <button class="add-chip" data-add="echo" type="button">+ Echo / Banner</button>
           <button class="add-chip" data-add="set" type="button">+ Variable (SET)</button>
@@ -629,6 +733,16 @@
           </div>
         </div>
 
+
+        <div class="editor-tools" aria-label="Editor tools">
+          <input id="findCodeInput" class="inp" type="search" placeholder="Find in script… (Ctrl+F)" aria-label="Find in script">
+          <button id="findNextBtn" class="tool-btn" type="button">Find next</button>
+          <input id="replaceCodeInput" class="inp" type="text" placeholder="Replace with…" aria-label="Replace with">
+          <button id="replaceBtn" class="tool-btn" type="button">Replace</button>
+          <button id="formatCodeBtn" class="tool-btn" type="button" title="Normalize indentation and trailing whitespace">Format</button>
+          <button id="wrapCodeBtn" class="tool-btn" type="button" aria-pressed="false">Word wrap: Off</button>
+        </div>
+
         <div class="code-shell">
           <div id="lineNums" class="line-nums">1</div>
           <textarea id="codeArea" spellcheck="false"></textarea>
@@ -640,6 +754,27 @@
         </div>
       </section>
 
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Static Safety Audit</h2>
+          <span class="section-note">Analysis only · Nothing is executed</span>
+        </div>
+        <div class="diagnostic-grid">
+          <div class="diag-stat"><strong id="auditHigh">0</strong><span>High risk</span></div>
+          <div class="diag-stat"><strong id="auditWarn">0</strong><span>Warnings</span></div>
+          <div class="diag-stat"><strong id="auditVars">0</strong><span>Variables</span></div>
+        </div>
+        <div id="safetyAuditList" class="audit-list"></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Variable Explorer</h2>
+          <span class="section-note">Assignments and references</span>
+        </div>
+        <div id="variableExplorer" class="variable-list"><div class="empty-state">No variables detected.</div></div>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">Batch Safety &amp; Syntax Linter</h2>
@@ -648,6 +783,12 @@
       </section>
     </div>
   </main>
+
+
+  <div class="ide-statusbar">
+    <span><span class="live">● ENGINE READY</span> &nbsp; BAT//FORGE 2.0</span>
+    <span>STATIC ANALYSIS · OFFLINE WORKSPACE</span>
+  </div>
 
   <div id="toast" class="toast">Copied</div>
 
@@ -983,7 +1124,7 @@
             break;
           }
           case 'menu': {
-            const lbl = uid().replace(/[^a-z0-9]/gi, '').toUpperCase();
+            const lbl = `MENU_${idx + 1}`;
             lines.push(`:${lbl}_MENU`);
             lines.push(`echo ${d.prompt || 'Choose an option:'}`);
             lines.push(`echo   [1] ${d.opt1Label || 'Option 1'}`);
@@ -1386,6 +1527,8 @@
       // Linter
       const lintBox = document.getElementById('linterBox');
       const issues = runLinter(code);
+      renderSafetyAudit(code);
+      renderVariableExplorer(code);
       lintBox.innerHTML = issues.map((it) => `
         <div class="lint-item ${it.level}">
           <strong>${it.level === 'err' ? '[ERR]' : it.level === 'warn' ? '[WARN]' : '[OK]'}</strong>
@@ -1393,6 +1536,7 @@
         </div>
       `).join('');
 
+      applyBlockFilter();
       savePersisted();
     }
 
@@ -1427,6 +1571,123 @@
         document.getElementById('codeArea').value = state.manualCode;
       }
       updateOutputOnly();
+    }
+
+
+    // ===== BAT//FORGE 2.0: STATIC INTELLIGENCE =====
+    function runSafetyAudit(code) {
+      const findings = [];
+      const lines = code.split(/\r?\n/);
+      const add = (level, line, title, detail) => findings.push({ level, line, title, detail });
+      lines.forEach((raw, index) => {
+        const line = raw.trim();
+        if (!line || /^(?:rem\b|::)/i.test(line)) return;
+        const n = index + 1;
+        if (/\b(?:format\s+[A-Z]:|diskpart\b)/i.test(line)) {
+          add('high', n, 'Disk operation', 'Format or DiskPart can repartition or erase storage. Review the target and require explicit operator confirmation.');
+        }
+        if (/\b(?:rd|rmdir)\s+\/s\s+\/q\b/i.test(line)) {
+          add('high', n, 'Recursive directory deletion', 'RD /S /Q removes a directory tree without prompting. Verify the resolved path and guard against empty variables.');
+        }
+        if (/\bdel\b[^\r\n]*(?:\/s|\/q)[^\r\n]*\*\.[*?]/i.test(line) || /\bdel\s+(?:\/[^ ]+\s+)*["']?(?:%[^%]+%|\.[\\/])?\*\.\*["']?/i.test(line)) {
+          add('high', n, 'Broad file deletion', 'Wildcard deletion can affect more files than intended. Add a validated target directory and a dry-run/listing step.');
+        }
+        if (/\b(?:del|erase|rd|rmdir)\b/i.test(line) && /(?:^|\s)["']?(?:[A-Z]:\\?|\\)["']?(?:\s|$)/i.test(line)) {
+          add('high', n, 'Root-level delete target', 'The deletion target appears to be a drive or filesystem root.');
+        }
+        if (/\b(?:iwr|invoke-webrequest|curl|bitsadmin)\b/i.test(line) && /\b(?:iex|invoke-expression|start-process|\.exe\b)/i.test(line)) {
+          add('high', n, 'Download followed by execution', 'Network content appears to be executed or launched. Verify source integrity and avoid piping untrusted content into a process.');
+        }
+        if (/powershell[^\r\n]*-(?:enc|encodedcommand)\b/i.test(line)) {
+          add('warn', n, 'Encoded PowerShell', 'Encoded commands reduce inspectability. Decode and review the payload before distributing the script.');
+        }
+        if (/\b(?:taskkill\s+\/f|taskkill[^\r\n]*\/t)\b/i.test(line)) {
+          add('warn', n, 'Forced process termination', 'The process and its child processes may be terminated without saving work.');
+        }
+        if (/\b(?:set\s+[^=]+=|set\s+\/p\s+)[^\r\n]*(?:password|passwd|token|secret|api[_-]?key)\b/i.test(line)) {
+          add('high', n, 'Possible embedded credential', 'A variable name suggests a secret may be stored in plaintext. Use a protected credential store or prompt at runtime.');
+        }
+        if (/\b(?:copy|xcopy|robocopy|move)\b/i.test(line) && /%[A-Za-z_][A-Za-z0-9_]*%/.test(line) && !/"[^"]*%[A-Za-z_][A-Za-z0-9_]*%[^"]*"/.test(line)) {
+          add('warn', n, 'Unquoted variable path', 'A path variable is not visibly enclosed in quotes. Spaces in the expanded value can break argument parsing.');
+        }
+        if (/\bstart\s+(?!["'])[^\r\n]*\.exe\b/i.test(line)) {
+          add('warn', n, 'START argument parsing', 'START treats the first quoted argument as a window title. Use start "" "path\app.exe" to avoid ambiguity.');
+        }
+      });
+      const unique = [];
+      const seen = new Set();
+      findings.forEach(item => {
+        const key = [item.level,item.line,item.title].join('|');
+        if (!seen.has(key)) { seen.add(key); unique.push(item); }
+      });
+      return unique;
+    }
+
+    function renderSafetyAudit(code) {
+      const findings = runSafetyAudit(code);
+      const high = findings.filter(x => x.level === 'high').length;
+      const warn = findings.filter(x => x.level === 'warn').length;
+      document.getElementById('auditHigh').textContent = high;
+      document.getElementById('auditWarn').textContent = warn;
+      const list = document.getElementById('safetyAuditList');
+      list.innerHTML = findings.length ? findings.map(item => `
+        <div class="audit-item ${item.level === 'high' ? 'high' : ''}">
+          <b>${item.level === 'high' ? 'HIGH RISK' : 'REVIEW'}</b>
+          <p><strong>Line ${item.line}: ${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></p>
+        </div>`).join('') : '<div class="audit-item info"><b>PASS</b><p>No high-risk patterns detected by the static checks.<small>This is heuristic analysis, not a guarantee that a script is safe.</small></p></div>';
+    }
+
+    function renderVariableExplorer(code) {
+      const assignments = new Map();
+      const refs = new Map();
+      const assignmentRe = /^\s*set\s+"?([A-Za-z_][A-Za-z0-9_]*)=/i;
+      const referenceRe = /%([A-Za-z_][A-Za-z0-9_]*)%|!([A-Za-z_][A-Za-z0-9_]*)!/g;
+      code.split(/\r?\n/).forEach(line => {
+        const match = line.match(assignmentRe);
+        if (match) assignments.set(match[1].toUpperCase(), (assignments.get(match[1].toUpperCase()) || 0) + 1);
+        let ref;
+        while ((ref = referenceRe.exec(line)) !== null) {
+          const name = (ref[1] || ref[2]).toUpperCase();
+          refs.set(name, (refs.get(name) || 0) + 1);
+        }
+        referenceRe.lastIndex = 0;
+      });
+      const names = [...new Set([...assignments.keys(), ...refs.keys()])].sort();
+      document.getElementById('auditVars').textContent = names.length;
+      const host = document.getElementById('variableExplorer');
+      host.innerHTML = names.length ? names.map(name => `
+        <div class="variable-item"><code>%${escapeHtml(name)}%</code><span>${assignments.get(name) || 0} set · ${refs.get(name) || 0} ref</span></div>
+      `).join('') : '<div class="empty-state">No variables detected. Add SET statements or %VARIABLE% references.</div>';
+    }
+
+    function formatBatchCode(code) {
+      return code.split(/\r?\n/).map(line => line.replace(/[ \t]+$/g, '')).join('\n')
+        .replace(/\n{3,}/g, '\n\n');
+    }
+
+    function findInEditor() {
+      const input = document.getElementById('findCodeInput');
+      const query = input.value;
+      const area = document.getElementById('codeArea');
+      if (!query) return showToast('Enter text to find');
+      const source = area.value;
+      const start = area.selectionEnd || 0;
+      let index = source.toLowerCase().indexOf(query.toLowerCase(), start);
+      if (index < 0) index = source.toLowerCase().indexOf(query.toLowerCase());
+      if (index < 0) return showToast('No matches found');
+      area.focus();
+      area.setSelectionRange(index, index + query.length);
+      showToast('Match selected');
+    }
+
+    function applyBlockFilter() {
+      const query = document.getElementById('blockSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#blocksList .block-card').forEach(card => {
+        card.hidden = query && !card.textContent.toLowerCase().includes(query);
+      });
+      document.querySelectorAll('.add-chip').forEach(chip => {
+        chip.hidden = query && !chip.textContent.toLowerCase().includes(query);
+      });
     }
 
     // ===== BOOTSTRAP =====
@@ -1597,6 +1858,50 @@
         localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(map));
         renderSavedDropdown();
         showToast(`Deleted "${name}"`);
+      });
+
+
+      // BAT//FORGE 2.0 editor and workspace tools
+      document.getElementById('blockSearch').addEventListener('input', applyBlockFilter);
+      document.getElementById('findNextBtn').addEventListener('click', findInEditor);
+      document.getElementById('findCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') findInEditor(); });
+      document.getElementById('replaceBtn').addEventListener('click', () => {
+        const find = document.getElementById('findCodeInput').value;
+        if (!find) return showToast('Enter text to find');
+        const area = document.getElementById('codeArea');
+        const replacement = document.getElementById('replaceCodeInput').value;
+        const start = area.selectionStart, end = area.selectionEnd;
+        if (start !== end && area.value.slice(start, end).toLowerCase() === find.toLowerCase()) {
+          area.setRangeText(replacement, start, end, 'select');
+        } else {
+          const idx = area.value.toLowerCase().indexOf(find.toLowerCase(), area.selectionEnd);
+          if (idx < 0) return showToast('No further matches');
+          area.setRangeText(replacement, idx, idx + find.length, 'select');
+        }
+        state.editMode = 'manual'; state.manualCode = area.value; updateOutputOnly(); showToast('Text replaced');
+      });
+      document.getElementById('formatCodeBtn').addEventListener('click', () => {
+        const area = document.getElementById('codeArea');
+        const before = area.value; const after = formatBatchCode(before);
+        if (before === after) return showToast('No formatting changes needed');
+        area.value = after; state.editMode = 'manual'; state.manualCode = after;
+        updateOutputOnly(); showToast('Whitespace normalized');
+      });
+      document.getElementById('wrapCodeBtn').addEventListener('click', e => {
+        const area = document.getElementById('codeArea');
+        const on = area.style.whiteSpace !== 'pre-wrap';
+        area.style.whiteSpace = on ? 'pre-wrap' : 'pre';
+        area.style.overflowX = on ? 'hidden' : 'auto';
+        e.currentTarget.textContent = 'Word wrap: ' + (on ? 'On' : 'Off');
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault(); document.getElementById('findCodeInput').focus();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault(); document.getElementById('downloadBatBtn').click();
+        }
       });
 
       // Export / Import JSON config
