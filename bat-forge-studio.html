@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="lime" data-surface="neumorph">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAT//FORGE — Visual Windows Batch Script Builder</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --surface: #151820;
+      --panel: #13161d;
+      --item: #1a1e28;
+      --muted: #0b0d11;
+      --border: #252b3a;
+      --text: #eef1f7;
+      --sub: #8a94aa;
+      --accent: #DEFF00;
+      --accent-soft: rgba(222, 255, 0, 0.12);
+      --accent-text: #0a0c10;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --neu-raised: 6px 6px 13px rgba(5, 6, 9, 0.9), -5px -5px 11px rgba(32, 37, 50, 0.65);
+      --neu-sm: 3px 3px 7px rgba(5, 6, 9, 0.88), -3px -3px 7px rgba(32, 37, 50, 0.62);
+      --neu-inset: inset 3px 3px 7px rgba(5, 6, 9, 0.9), inset -3px -3px 7px rgba(32, 37, 50, 0.62);
+      --font-ui: 'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    }
+
+    html[data-theme="ember"] {
+      --accent: #FF5A24;
+      --accent-soft: rgba(255, 90, 36, 0.14);
+      --accent-text: #0b0d12;
+    }
+
+    html[data-theme="cyan"] {
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #06131d;
+    }
+
+    html[data-surface="flat"] {
+      --neu-raised: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --neu-sm: none;
+      --neu-inset: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--item);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--neu-sm);
+      transition: all 0.14s ease;
+    }
+    html[data-surface="flat"] .btn { border-color: var(--border); }
+    .btn:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+    .btn:active { box-shadow: var(--neu-inset); transform: translateY(0); }
+    .btn.solid {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+    .btn.solid:hover { filter: brightness(1.06); color: var(--accent-text); }
+    .btn.sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* WORKSPACE GRID */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(420px, 1.15fr) minmax(420px, 1fr);
+      gap: 18px;
+      padding: 18px 20px 28px 20px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: var(--neu-raised);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    html[data-surface="flat"] .card { border-color: var(--border); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    /* TEMPLATES GRID */
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tpl-btn {
+      background: var(--item);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--neu-sm);
+      transition: all 0.14s ease;
+    }
+    html[data-surface="flat"] .tpl-btn { border-color: var(--border); }
+    .tpl-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .tpl-btn strong { display: block; font-size: 11.5px; color: var(--text); margin-bottom: 2px; }
+    .tpl-btn span { display: block; font-size: 10px; color: var(--sub); }
+
+    /* FORM INPUTS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sub);
+    }
+    .inp, .sel, .ta {
+      width: 100%;
+      background: var(--muted);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+      box-shadow: var(--neu-inset);
+    }
+    html[data-surface="flat"] .inp,
+    html[data-surface="flat"] .sel,
+    html[data-surface="flat"] .ta { border-color: var(--border); }
+    .inp:focus, .sel:focus, .ta:focus { border-color: var(--accent); }
+    .ta { min-height: 68px; resize: vertical; line-height: 1.45; }
+
+    .flags-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .flag-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--item);
+      font-size: 11.5px;
+      cursor: pointer;
+      box-shadow: var(--neu-sm);
+    }
+    .flag-item input { accent-color: var(--accent); cursor: pointer; }
+    .flag-item code { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent); }
+
+    /* BLOCK PALETTE */
+    .palette-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .add-chip {
+      background: var(--item);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .add-chip:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+    /* BLOCKS LIST */
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .block-card {
+      background: var(--item);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      box-shadow: var(--neu-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .block-card.disabled {
+      opacity: 0.48;
+      border-left-color: var(--sub);
+    }
+    .block-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .block-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .block-idx {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent-text);
+      background: var(--accent);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .block-type-name {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .block-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-mini {
+      background: var(--muted);
+      color: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-mini:hover { color: var(--accent); border-color: var(--accent); }
+    .icon-mini.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* RIGHT COLUMN: PREVIEW & LINTER */
+    .sticky-col {
+      position: sticky;
+      top: 16px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--muted);
+      padding: 3px;
+      border-radius: 9px;
+      box-shadow: var(--neu-inset);
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--item);
+      color: var(--accent);
+      box-shadow: var(--neu-sm);
+    }
+
+    .code-shell {
+      display: flex;
+      background: var(--muted);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--neu-inset);
+      overflow: hidden;
+      min-height: 430px;
+      max-height: 62vh;
+    }
+    .line-nums {
+      padding: 12px 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-right: 1px solid var(--border);
+      color: var(--sub);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      min-width: 40px;
+    }
+    #codeArea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      white-space: pre;
+      overflow: auto;
+      caret-color: var(--accent);
+    }
+
+    .code-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--sub);
+    }
+
+    /* LINTER BOX */
+    .linter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lint-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .lint-item.ok {
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: var(--ok);
+    }
+    .lint-item.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--warn);
+    }
+    .lint-item.err {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--danger);
+    }
+
+    /* SAVED PRESETS BAR */
+    .saved-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sticky-col { position: static; }
+      .tpl-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">BAT // FORGE</span>
+      <div>
+        <div class="brand-title">Windows Batch Script Builder</div>
+        <div class="brand-sub">Visual block composer · Live linter · CRLF export · 100% offline</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="cycleThemeBtn" class="btn sm" type="button" title="Cambiar color de acento">Theme</button>
+      <button id="toggleSurfaceBtn" class="btn sm" type="button" title="Alternar Neumorph / Flat">Neumorph</button>
+      <button id="exportJsonBtn" class="btn sm" type="button">Export JSON</button>
+      <button id="importJsonBtn" class="btn sm" type="button">Import JSON</button>
+      <input id="importJsonFile" type="file" accept=".json" style="display:none">
+      <button id="copyBatBtn" class="btn" type="button">Copy .bat</button>
+      <button id="downloadBatBtn" class="btn solid" type="button">Download .bat</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: BUILDER -->
+    <div class="col">
+      <!-- 1. TEMPLATES -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Quick Templates</h2>
+          <div class="saved-row">
+            <select id="savedScriptsSelect" class="sel" style="padding:4px 8px; font-size:11px; width:165px;">
+              <option value="">— Saved Scripts —</option>
+            </select>
+            <button id="saveLocalBtn" class="btn sm" type="button">Save</button>
+            <button id="delLocalBtn" class="btn sm danger" type="button">Del</button>
+          </div>
+        </div>
+        <div class="tpl-grid">
+          <button class="tpl-btn" data-tpl="blank" type="button">
+            <strong>Blank Tactical</strong>
+            <span>Base limpia + UTF-8</span>
+          </button>
+          <button class="tpl-btn" data-tpl="robocopy" type="button">
+            <strong>Robocopy Backup</strong>
+            <span>Espejo / incremental con log</span>
+          </button>
+          <button class="tpl-btn" data-tpl="bundle" type="button">
+            <strong>Source Bundle</strong>
+            <span>Junta código a un .txt</span>
+          </button>
+          <button class="tpl-btn" data-tpl="watchdog" type="button">
+            <strong>Server Watchdog</strong>
+            <span>Auto-restart si cae .exe</span>
+          </button>
+          <button class="tpl-btn" data-tpl="launcher" type="button">
+            <strong>Multi-App Launch</strong>
+            <span>Abre apps y carpetas</span>
+          </button>
+          <button class="tpl-btn" data-tpl="cleanup" type="button">
+            <strong>Logs &amp; Temp Clean</strong>
+            <span>Borra .rpt/.log/.tmp viejos</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. HEADER & EXECUTION FLAGS -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Script Header &amp; Environment</h2>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="cfgFilename">Output File</label>
+            <input id="cfgFilename" class="inp" type="text" value="run_task.bat">
+          </div>
+          <div class="field">
+            <label for="cfgTitle">Console Title</label>
+            <input id="cfgTitle" class="inp" type="text" value="Tactical Task Runner">
+          </div>
+          <div class="field">
+            <label for="cfgEndMode">End Behavior</label>
+            <select id="cfgEndMode" class="sel">
+              <option value="pause">Pause (press any key)</option>
+              <option value="timeout5">Wait 5s &amp; Exit</option>
+              <option value="exit">Exit Immediately</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flags-grid">
+          <label class="flag-item"><span>Suppress command echo</span><code>@echo off</code><input id="flgEchoOff" type="checkbox" checked></label>
+          <label class="flag-item"><span>UTF-8 encoding (acentos/ñ)</span><code>chcp 65001</code><input id="flgUtf8" type="checkbox" checked></label>
+          <label class="flag-item"><span>Work in script folder</span><code>cd /d "%~dp0"</code><input id="flgCdScript" type="checkbox" checked></label>
+          <label class="flag-item"><span>Delayed expansion</span><code>!VAR!</code><input id="flgDelayed" type="checkbox" checked></label>
+          <label class="flag-item"><span>Require Admin (UAC)</span><code>RunAs</code><input id="flgAdmin" type="checkbox"></label>
+          <label class="flag-item"><span>Clear screen on start</span><code>cls</code><input id="flgCls" type="checkbox" checked></label>
+        </div>
+      </section>
+
+      <!-- 3. COMMAND BLOCKS -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">3. Command Blocks (<span id="blockCount">0</span>)</h2>
+          <button id="clearBlocksBtn" class="btn sm danger" type="button">Clear All</button>
+        </div>
+
+        <div class="palette-bar">
+          <button class="add-chip" data-add="echo" type="button">+ Echo / Banner</button>
+          <button class="add-chip" data-add="set" type="button">+ Variable (SET)</button>
+          <button class="add-chip" data-add="if_exist" type="button">+ Check Path</button>
+          <button class="add-chip" data-add="copy" type="button">+ Copy / Robocopy</button>
+          <button class="add-chip" data-add="del" type="button">+ Delete Files</button>
+          <button class="add-chip" data-add="start" type="button">+ Start App</button>
+          <button class="add-chip" data-add="kill" type="button">+ Kill Process</button>
+          <button class="add-chip" data-add="wait" type="button">+ Timeout</button>
+          <button class="add-chip" data-add="loop" type="button">+ FOR Loop</button>
+          <button class="add-chip" data-add="menu" type="button">+ Choice Menu</button>
+          <button class="add-chip" data-add="ps" type="button">+ PowerShell</button>
+          <button class="add-chip" data-add="raw" type="button">+ Raw Batch</button>
+        </div>
+
+        <div id="blocksList" class="blocks-list"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT: LIVE CODE & LINTER -->
+    <div class="col sticky-col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Live .BAT Output</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="seg">
+              <button class="seg-btn active" data-editmode="sync" type="button">Builder Sync</button>
+              <button class="seg-btn" data-editmode="manual" type="button">Manual Edit</button>
+            </div>
+            <select id="cfgEol" class="sel" style="padding:4px 7px; font-size:11px; width:82px;" title="Line Endings">
+              <option value="crlf" selected>CRLF</option>
+              <option value="lf">LF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="code-shell">
+          <div id="lineNums" class="line-nums">1</div>
+          <textarea id="codeArea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="code-meta">
+          <span id="codeStats">0 lines · 0 bytes</span>
+          <span id="syncStatus">Synced with visual blocks</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Batch Safety &amp; Syntax Linter</h2>
+        </div>
+        <div id="linterBox" class="linter-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Copied</div>
+
+  <script>
+    const STORAGE_STATE_KEY = 'bat_forge_state_v1';
+    const STORAGE_SAVED_KEY = 'bat_forge_saved_scripts_v1';
+
+    const THEMES = ['lime', 'ember', 'cyan'];
+
+    function uid() {
+      return 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function defaultBlockData(type) {
+      switch (type) {
+        case 'echo':
+          return { style: 'banner', text: 'Starting process...' };
+        case 'set':
+          return { mode: 'static', name: 'TARGET_DIR', value: '%~dp0output' };
+        case 'if_exist':
+          return { condition: 'not_exist', path: 'config.json', action: 'echo [ERROR] Missing config.json & pause & exit /b 1' };
+        case 'copy':
+          return { tool: 'robocopy_e', src: '.\\source', dst: '.\\backup_%DATE:~-4%-%DATE:~3,2%-%DATE:~0,2%', exclude: '.git node_modules target' };
+        case 'del':
+          return { target: '.\\logs\\*.tmp', recursive: false };
+        case 'start':
+          return { title: 'App', path: 'notepad.exe', args: '', wait: false };
+        case 'kill':
+          return { image: 'DayZServer_x64.exe', force: true };
+        case 'wait':
+          return { seconds: 5 };
+        case 'loop':
+          return { recursive: false, pattern: '*.xml', cmd: 'echo Processing "%%~nxF"' };
+        case 'menu':
+          return {
+            prompt: 'Select an option:',
+            opt1Label: 'Run Task A',
+            opt1Cmd: 'echo Running Task A...',
+            opt2Label: 'Run Task B',
+            opt2Cmd: 'echo Running Task B...',
+            opt3Label: 'Exit',
+            opt3Cmd: 'goto :EOF'
+          };
+        case 'ps':
+          return { cmd: "Get-ChildItem -File | Select-Object Name, Length" };
+        case 'raw':
+        default:
+          return { code: 'rem Custom batch commands\necho Done.' };
+      }
+    }
+
+    const BLOCK_LABELS = {
+      echo: 'Echo / Banner',
+      set: 'Set Variable',
+      if_exist: 'Check Path / File',
+      copy: 'Copy / Robocopy',
+      del: 'Delete Files',
+      start: 'Start App / File',
+      kill: 'Kill Process',
+      wait: 'Timeout / Delay',
+      loop: 'FOR File Loop',
+      menu: 'Choice Menu',
+      ps: 'PowerShell One-Liner',
+      raw: 'Raw Batch Code'
+    };
+
+    const TEMPLATES = {
+      blank: {
+        filename: 'run_task.bat',
+        title: 'Tactical Task Runner',
+        endMode: 'pause',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: true, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'TACTICAL TASK RUNNER' } },
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'line', text: 'Ready to execute commands...' } }
+        ]
+      },
+      robocopy: {
+        filename: 'backup_project.bat',
+        title: 'Smart Robocopy Backup',
+        endMode: 'pause',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: true, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'PROJECT MIRROR BACKUP' } },
+          { id: uid(), type: 'set', enabled: true, data: { mode: 'static', name: 'SRC_DIR', value: '.\\' } },
+          { id: uid(), type: 'set', enabled: true, data: { mode: 'static', name: 'DST_DIR', value: 'D:\\Backups\\ProjectBackup' } },
+          { id: uid(), type: 'copy', enabled: true, data: { tool: 'robocopy_mir', src: '%SRC_DIR%', dst: '%DST_DIR%', exclude: '.git node_modules target .vs' } },
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'line', text: '[OK] Backup completed successfully.' } }
+        ]
+      },
+      bundle: {
+        filename: 'build_source_bundle.bat',
+        title: 'Source Bundle Generator',
+        endMode: 'pause',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: true, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'GENERATING _SOURCE_BUNDLE.TXT' } },
+          { id: uid(), type: 'set', enabled: true, data: { mode: 'prompt', name: 'PREFIX', value: 'Enter bundle prefix (e.g. Project): ' } },
+          {
+            id: uid(),
+            type: 'ps',
+            enabled: true,
+            data: {
+              cmd: "$p = $env:PREFIX; if (-not $p) { $p = 'PROJECT' }; $out = \\\"${p}_SOURCE_BUNDLE.txt\\\"; $exts = @('.rs','.toml','.js','.ts','.html','.css','.json','.xml','.cpp','.c','.py'); $files = Get-ChildItem -Recurse -File | Where-Object { $exts -contains $_.Extension.ToLower() -and $_.FullName -notmatch '\\\\(\\.git|node_modules|target|dist|build)\\\\' -and $_.Name -ne $out }; $sb = [System.Text.StringBuilder]::new(); foreach ($f in $files) { $rel = Resolve-Path -Relative $f.FullName; [void]$sb.AppendLine(\\\"========================================`r`nFILE: $rel`r`n========================================\\\"); [void]$sb.AppendLine([System.IO.File]::ReadAllText($f.FullName)); [void]$sb.AppendLine('') }; [System.IO.File]::WriteAllText((Join-Path (Get-Location) $out), $sb.ToString(), [System.Text.UTF8Encoding]::new($false)); Write-Host \\\"Bundled $($files.Count) files into $out\\\" -ForegroundColor Green"
+            }
+          }
+        ]
+      },
+      watchdog: {
+        filename: 'server_watchdog.bat',
+        title: 'Process Watchdog Auto-Restart',
+        endMode: 'exit',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: true, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'SERVER WATCHDOG ACTIVE' } },
+          { id: uid(), type: 'set', enabled: true, data: { mode: 'static', name: 'SERVER_EXE', value: 'DayZServer_x64.exe' } },
+          { id: uid(), type: 'set', enabled: true, data: { mode: 'static', name: 'SERVER_ARGS', value: '-config=serverDZ.cfg -port=2302 -profiles=profiles -dologs -adminlog -netlog' } },
+          {
+            id: uid(),
+            type: 'raw',
+            enabled: true,
+            data: {
+              code: ':WATCH_LOOP\necho [%DATE% %TIME%] Starting %SERVER_EXE%...\nstart "WatchdogTarget" /wait "%SERVER_EXE%" %SERVER_ARGS%\necho [%DATE% %TIME%] Process exited! Restarting in 5 seconds...\ntimeout /t 5 /nobreak >nul\ngoto :WATCH_LOOP'
+            }
+          }
+        ]
+      },
+      launcher: {
+        filename: 'launch_workspace.bat',
+        title: 'Workspace Multi-Launcher',
+        endMode: 'timeout5',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: false, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'LAUNCHING WORKSPACE' } },
+          { id: uid(), type: 'start', enabled: true, data: { title: 'ProjectFolder', path: '.', args: '', wait: false } },
+          { id: uid(), type: 'wait', enabled: true, data: { seconds: 1 } },
+          { id: uid(), type: 'start', enabled: true, data: { title: 'Editor', path: 'code', args: '.', wait: false } }
+        ]
+      },
+      cleanup: {
+        filename: 'clean_temp_logs.bat',
+        title: 'Logs & Temp Cleaner',
+        endMode: 'pause',
+        flags: { echoOff: true, utf8: true, cdScript: true, delayed: false, admin: false, cls: true },
+        blocks: [
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'banner', text: 'CLEANING TEMPORARY LOGS' } },
+          { id: uid(), type: 'del', enabled: true, data: { target: '.\\*.rpt', recursive: true } },
+          { id: uid(), type: 'del', enabled: true, data: { target: '.\\*.log', recursive: true } },
+          { id: uid(), type: 'del', enabled: true, data: { target: '.\\*.tmp', recursive: true } },
+          { id: uid(), type: 'echo', enabled: true, data: { style: 'line', text: '[OK] Cleanup finished.' } }
+        ]
+      }
+    };
+
+    let state = {
+      theme: 'lime',
+      surface: 'neumorph',
+      eol: 'crlf',
+      editMode: 'sync', // 'sync' | 'manual'
+      manualCode: '',
+      filename: 'run_task.bat',
+      title: 'Tactical Task Runner',
+      endMode: 'pause',
+      flags: {
+        echoOff: true,
+        utf8: true,
+        cdScript: true,
+        delayed: true,
+        admin: false,
+        cls: true
+      },
+      blocks: JSON.parse(JSON.stringify(TEMPLATES.blank.blocks))
+    };
+
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            flags: { ...state.flags, ...(parsed.flags || {}) },
+            blocks: Array.isArray(parsed.blocks) ? parsed.blocks : state.blocks
+          };
+        }
+      } catch (_) {}
+    }
+
+    function savePersisted() {
+      try { localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    // ===== CODE GENERATOR =====
+    function quoteIfNeeded(p) {
+      const s = String(p || '').trim();
+      if (!s) return '""';
+      if ((s.startsWith('"') && s.endsWith('"')) || !/\s/.test(s)) return s;
+      return `"${s}"`;
+    }
+
+    function generateBatchCode() {
+      const lines = [];
+      const f = state.flags;
+
+      if (f.echoOff) lines.push('@echo off');
+      if (f.utf8) lines.push('chcp 65001 >nul');
+      if (f.delayed) lines.push('setlocal EnableDelayedExpansion');
+      if (state.title && state.title.trim()) {
+        lines.push(`title ${state.title.trim()}`);
+      }
+
+      if (f.admin) {
+        lines.push('');
+        lines.push('rem Request Administrator privileges if not elevated');
+        lines.push('net session >nul 2>&1');
+        lines.push('if %errorlevel% neq 0 (');
+        lines.push('  echo Requesting Administrator privileges...');
+        lines.push('  powershell -NoProfile -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs"');
+        lines.push('  exit /b');
+        lines.push(')');
+      }
+
+      if (f.cdScript) {
+        lines.push('cd /d "%~dp0"');
+      }
+
+      if (f.cls) {
+        lines.push('cls');
+      }
+
+      lines.push('');
+
+      state.blocks.forEach((blk, idx) => {
+        if (!blk.enabled) return;
+        const d = blk.data || {};
+        lines.push(`rem --- [${idx + 1}] ${BLOCK_LABELS[blk.type] || blk.type} ---`);
+
+        switch (blk.type) {
+          case 'echo': {
+            if (d.style === 'blank') {
+              lines.push('echo.');
+            } else if (d.style === 'banner') {
+              const bar = '='.repeat(Math.max(24, Math.min(60, (d.text || '').length + 8)));
+              lines.push(`echo ${bar}`);
+              lines.push(`echo   ${d.text || ''}`);
+              lines.push(`echo ${bar}`);
+            } else {
+              lines.push(d.text ? `echo ${d.text}` : 'echo.');
+            }
+            break;
+          }
+          case 'set': {
+            const varName = (d.name || 'MY_VAR').replace(/[^A-Za-z0-9_]/g, '_');
+            if (d.mode === 'prompt') {
+              lines.push(`set /p "${varName}=${d.value || 'Enter value: '}"`);
+            } else {
+              lines.push(`set "${varName}=${d.value || ''}"`);
+            }
+            break;
+          }
+          case 'if_exist': {
+            const p = quoteIfNeeded(d.path || 'file.txt');
+            const cond = d.condition === 'exist' ? `if exist ${p}` : `if not exist ${p}`;
+            lines.push(`${cond} (`);
+            lines.push(`  ${d.action || 'echo Path condition matched'}`);
+            lines.push(')');
+            break;
+          }
+          case 'copy': {
+            const src = quoteIfNeeded(d.src || '.\\src');
+            const dst = quoteIfNeeded(d.dst || '.\\dst');
+            if (d.tool === 'copy_file') {
+              lines.push(`copy /Y ${src} ${dst}`);
+            } else if (d.tool === 'xcopy') {
+              lines.push(`xcopy ${src} ${dst} /E /I /H /Y`);
+            } else {
+              const flag = d.tool === 'robocopy_mir' ? '/MIR' : '/E';
+              const exList = String(d.exclude || '').trim().split(/\s+/).filter(Boolean);
+              const xd = exList.length ? ` /XD ${exList.map(quoteIfNeeded).join(' ')}` : '';
+              lines.push(`robocopy ${src} ${dst} ${flag} /R:2 /W:2 /NP${xd}`);
+              lines.push('if %errorlevel% leq 7 (set "ROBO_OK=1") else (echo [WARN] Robocopy reported errors: %errorlevel%)');
+            }
+            break;
+          }
+          case 'del': {
+            const tgt = quoteIfNeeded(d.target || '.\\*.tmp');
+            const flags = d.recursive ? '/F /S /Q' : '/F /Q';
+            lines.push(`del ${flags} ${tgt} 2>nul`);
+            break;
+          }
+          case 'start': {
+            const t = `"${(d.title || '').replace(/"/g, '')}"`;
+            const w = d.wait ? ' /wait' : '';
+            const p = quoteIfNeeded(d.path || 'notepad.exe');
+            const a = d.args ? ` ${d.args}` : '';
+            lines.push(`start ${t}${w} ${p}${a}`);
+            break;
+          }
+          case 'kill': {
+            const img = quoteIfNeeded(d.image || 'app.exe');
+            const fFlag = d.force ? '/F /T ' : '';
+            lines.push(`taskkill ${fFlag}/IM ${img} >nul 2>&1`);
+            break;
+          }
+          case 'wait': {
+            const sec = Math.max(1, parseInt(d.seconds, 10) || 3);
+            lines.push(`timeout /t ${sec} /nobreak >nul`);
+            break;
+          }
+          case 'loop': {
+            const pat = quoteIfNeeded(d.pattern || '*.*');
+            const rec = d.recursive ? '/R ' : '';
+            lines.push(`for ${rec}%%F in (${pat}) do (`);
+            lines.push(`  ${d.cmd || 'echo "%%F"'}`);
+            lines.push(')');
+            break;
+          }
+          case 'menu': {
+            const lbl = uid().replace(/[^a-z0-9]/gi, '').toUpperCase();
+            lines.push(`:${lbl}_MENU`);
+            lines.push(`echo ${d.prompt || 'Choose an option:'}`);
+            lines.push(`echo   [1] ${d.opt1Label || 'Option 1'}`);
+            lines.push(`echo   [2] ${d.opt2Label || 'Option 2'}`);
+            lines.push(`echo   [3] ${d.opt3Label || 'Exit'}`);
+            lines.push('choice /c 123 /n /m "Select [1-3]: "');
+            lines.push(`if errorlevel 3 goto :${lbl}_3`);
+            lines.push(`if errorlevel 2 goto :${lbl}_2`);
+            lines.push(`if errorlevel 1 goto :${lbl}_1`);
+            lines.push(`:${lbl}_1`);
+            lines.push(`  ${d.opt1Cmd || 'rem Option 1'}`);
+            lines.push(`  goto :${lbl}_END`);
+            lines.push(`:${lbl}_2`);
+            lines.push(`  ${d.opt2Cmd || 'rem Option 2'}`);
+            lines.push(`  goto :${lbl}_END`);
+            lines.push(`:${lbl}_3`);
+            lines.push(`  ${d.opt3Cmd || 'rem Option 3'}`);
+            lines.push(`:${lbl}_END`);
+            break;
+          }
+          case 'ps': {
+            const psCmd = String(d.cmd || '').replace(/\r?\n/g, ' ').trim();
+            lines.push(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${psCmd}"`);
+            break;
+          }
+          case 'raw':
+          default: {
+            lines.push(String(d.code || ''));
+            break;
+          }
+        }
+        lines.push('');
+      });
+
+      if (state.endMode === 'pause') {
+        lines.push('pause');
+      } else if (state.endMode === 'timeout5') {
+        lines.push('timeout /t 5 >nul');
+      }
+      if (f.delayed) {
+        lines.push('endlocal');
+      }
+
+      return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    }
+
+    // ===== LINTER =====
+    function runLinter(code) {
+      const issues = [];
+      const lines = code.split(/\r?\n/);
+
+      // 1. Non-ASCII without chcp 65001
+      if (/[^\x00-\x7F]/.test(code) && !/chcp\s+65001/i.test(code)) {
+        issues.push({
+          level: 'warn',
+          msg: 'El script tiene acentos o caracteres UTF-8 pero falta "chcp 65001 >nul". CMD puede romper tildes o rutas.'
+        });
+      }
+
+      // 2. UAC elevation without cd /d "%~dp0"
+      if (/RunAs/i.test(code) && !/cd\s+\/d\s+"?%~dp0"?/i.test(code)) {
+        issues.push({
+          level: 'warn',
+          msg: 'Elevación a Admin detectada sin "cd /d \\"%~dp0\\"". Al elevarse, CMD arranca en C:\\Windows\\System32.'
+        });
+      }
+
+      // 3. Delayed expansion !VAR! used without EnableDelayedExpansion
+      if (/![A-Za-z_][A-Za-z0-9_]*!/.test(code) && !/EnableDelayedExpansion/i.test(code)) {
+        issues.push({
+          level: 'err',
+          msg: 'Se usa expansión retardada (!VAR!) pero no está habilitado "setlocal EnableDelayedExpansion".'
+        });
+      }
+
+      // 4. Single %i instead of %%i inside FOR loops
+      lines.forEach((ln, idx) => {
+        const trimmed = ln.trim();
+        if (/^for\s+/i.test(trimmed) && /\s%[A-Za-z]\s+in\s*\(/i.test(trimmed)) {
+          issues.push({
+            level: 'err',
+            msg: `Línea ${idx + 1}: dentro de un archivo .bat la variable del FOR debe llevar doble porcentaje (ej. %%F en vez de %F).`
+          });
+        }
+        // 5. Dangerous root delete check
+        if (/^(del|erase|rd|rmdir)\s+/i.test(trimmed) && /(["']?[A-Za-z]:\\["']?|["']?\\["']?)(\s|$)/i.test(trimmed)) {
+          issues.push({
+            level: 'err',
+            msg: `Línea ${idx + 1}: comando de borrado apunta a la raíz de una unidad. Revisá la ruta antes de ejecutar.`
+          });
+        }
+      });
+
+      if (issues.length === 0) {
+        issues.push({
+          level: 'ok',
+          msg: 'Sin advertencias: codificación, rutas relativas y sintaxis batch listas para Windows.'
+        });
+      }
+      return issues;
+    }
+
+    // ===== RENDER BLOCK EDITOR =====
+    function renderBlockFields(blk) {
+      const d = blk.data;
+      switch (blk.type) {
+        case 'echo':
+          return `
+            <div class="grid-2">
+              <div class="field">
+                <label>Style</label>
+                <select class="sel" data-field="style">
+                  <option value="line" ${d.style === 'line' ? 'selected' : ''}>Standard Line</option>
+                  <option value="banner" ${d.style === 'banner' ? 'selected' : ''}>Boxed Banner</option>
+                  <option value="blank" ${d.style === 'blank' ? 'selected' : ''}>Empty Line (echo.)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Message Text</label>
+                <input class="inp" data-field="text" type="text" value="${escapeHtml(d.text || '')}" ${d.style === 'blank' ? 'disabled' : ''}>
+              </div>
+            </div>`;
+        case 'set':
+          return `
+            <div class="grid-3">
+              <div class="field">
+                <label>Mode</label>
+                <select class="sel" data-field="mode">
+                  <option value="static" ${d.mode === 'static' ? 'selected' : ''}>Static Value</option>
+                  <option value="prompt" ${d.mode === 'prompt' ? 'selected' : ''}>User Input (/p)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Variable Name</label>
+                <input class="inp" data-field="name" type="text" value="${escapeHtml(d.name || '')}">
+              </div>
+              <div class="field">
+                <label>${d.mode === 'prompt' ? 'Prompt Text' : 'Value'}</label>
+                <input class="inp" data-field="value" type="text" value="${escapeHtml(d.value || '')}">
+              </div>
+            </div>`;
+        case 'if_exist':
+          return `
+            <div class="grid-2" style="margin-bottom:7px;">
+              <div class="field">
+                <label>Condition</label>
+                <select class="sel" data-field="condition">
+                  <option value="not_exist" ${d.condition === 'not_exist' ? 'selected' : ''}>IF NOT EXIST</option>
+                  <option value="exist" ${d.condition === 'exist' ? 'selected' : ''}>IF EXIST</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Target File / Folder</label>
+                <input class="inp" data-field="path" type="text" value="${escapeHtml(d.path || '')}">
+              </div>
+            </div>
+            <div class="field">
+              <label>Command if True</label>
+              <input class="inp" data-field="action" type="text" value="${escapeHtml(d.action || '')}">
+            </div>`;
+        case 'copy':
+          return `
+            <div class="grid-3" style="margin-bottom:7px;">
+              <div class="field">
+                <label>Engine</label>
+                <select class="sel" data-field="tool">
+                  <option value="robocopy_e" ${d.tool === 'robocopy_e' ? 'selected' : ''}>Robocopy /E (Incremental)</option>
+                  <option value="robocopy_mir" ${d.tool === 'robocopy_mir' ? 'selected' : ''}>Robocopy /MIR (Mirror)</option>
+                  <option value="xcopy" ${d.tool === 'xcopy' ? 'selected' : ''}>XCOPY Folder</option>
+                  <option value="copy_file" ${d.tool === 'copy_file' ? 'selected' : ''}>COPY Single File</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Source</label>
+                <input class="inp" data-field="src" type="text" value="${escapeHtml(d.src || '')}">
+              </div>
+              <div class="field">
+                <label>Destination</label>
+                <input class="inp" data-field="dst" type="text" value="${escapeHtml(d.dst || '')}">
+              </div>
+            </div>
+            ${d.tool.startsWith('robocopy') ? `
+            <div class="field">
+              <label>Exclude Directories (/XD, space-separated)</label>
+              <input class="inp" data-field="exclude" type="text" value="${escapeHtml(d.exclude || '')}">
+            </div>` : ''}`;
+        case 'del':
+          return `
+            <div class="grid-2">
+              <div class="field">
+                <label>File / Wildcard Pattern</label>
+                <input class="inp" data-field="target" type="text" value="${escapeHtml(d.target || '')}">
+              </div>
+              <div class="field">
+                <label>Scope</label>
+                <select class="sel" data-field="recursive" data-bool="1">
+                  <option value="false" ${!d.recursive ? 'selected' : ''}>Current folder only (/F /Q)</option>
+                  <option value="true" ${d.recursive ? 'selected' : ''}>Recursive subfolders (/F /S /Q)</option>
+                </select>
+              </div>
+            </div>`;
+        case 'start':
+          return `
+            <div class="grid-3">
+              <div class="field">
+                <label>Executable / Path</label>
+                <input class="inp" data-field="path" type="text" value="${escapeHtml(d.path || '')}">
+              </div>
+              <div class="field">
+                <label>Arguments</label>
+                <input class="inp" data-field="args" type="text" value="${escapeHtml(d.args || '')}">
+              </div>
+              <div class="field">
+                <label>Execution Mode</label>
+                <select class="sel" data-field="wait" data-bool="1">
+                  <option value="false" ${!d.wait ? 'selected' : ''}>Async (don't wait)</option>
+                  <option value="true" ${d.wait ? 'selected' : ''}>Wait until closed (/wait)</option>
+                </select>
+              </div>
+            </div>`;
+        case 'kill':
+          return `
+            <div class="grid-2">
+              <div class="field">
+                <label>Process Image Name</label>
+                <input class="inp" data-field="image" type="text" value="${escapeHtml(d.image || '')}">
+              </div>
+              <div class="field">
+                <label>Kill Mode</label>
+                <select class="sel" data-field="force" data-bool="1">
+                  <option value="true" ${d.force ? 'selected' : ''}>Force + Tree (/F /T)</option>
+                  <option value="false" ${!d.force ? 'selected' : ''}>Graceful request</option>
+                </select>
+              </div>
+            </div>`;
+        case 'wait':
+          return `
+            <div class="field">
+              <label>Seconds to wait</label>
+              <input class="inp" data-field="seconds" type="number" min="1" max="86400" value="${Number(d.seconds) || 5}">
+            </div>`;
+        case 'loop':
+          return `
+            <div class="grid-3">
+              <div class="field">
+                <label>Loop Type</label>
+                <select class="sel" data-field="recursive" data-bool="1">
+                  <option value="false" ${!d.recursive ? 'selected' : ''}>Current Folder</option>
+                  <option value="true" ${d.recursive ? 'selected' : ''}>Recursive (/R)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>File Pattern</label>
+                <input class="inp" data-field="pattern" type="text" value="${escapeHtml(d.pattern || '')}">
+              </div>
+              <div class="field">
+                <label>Command (use %%F)</label>
+                <input class="inp" data-field="cmd" type="text" value="${escapeHtml(d.cmd || '')}">
+              </div>
+            </div>`;
+        case 'menu':
+          return `
+            <div class="field" style="margin-bottom:7px;">
+              <label>Header Prompt</label>
+              <input class="inp" data-field="prompt" type="text" value="${escapeHtml(d.prompt || '')}">
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <input class="inp" data-field="opt1Label" placeholder="Option 1 label" value="${escapeHtml(d.opt1Label || '')}">
+              <input class="inp" data-field="opt1Cmd" placeholder="Option 1 command" value="${escapeHtml(d.opt1Cmd || '')}">
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <input class="inp" data-field="opt2Label" placeholder="Option 2 label" value="${escapeHtml(d.opt2Label || '')}">
+              <input class="inp" data-field="opt2Cmd" placeholder="Option 2 command" value="${escapeHtml(d.opt2Cmd || '')}">
+            </div>
+            <div class="grid-2">
+              <input class="inp" data-field="opt3Label" placeholder="Option 3 label" value="${escapeHtml(d.opt3Label || '')}">
+              <input class="inp" data-field="opt3Cmd" placeholder="Option 3 command" value="${escapeHtml(d.opt3Cmd || '')}">
+            </div>`;
+        case 'ps':
+          return `
+            <div class="field">
+              <label>PowerShell Command (auto-wrapped with -ExecutionPolicy Bypass)</label>
+              <textarea class="ta" data-field="cmd">${escapeHtml(d.cmd || '')}</textarea>
+            </div>`;
+        case 'raw':
+        default:
+          return `
+            <div class="field">
+              <label>Raw Batch Instructions</label>
+              <textarea class="ta" data-field="code">${escapeHtml(d.code || '')}</textarea>
+            </div>`;
+      }
+    }
+
+    function renderBlocks() {
+      const container = document.getElementById('blocksList');
+      document.getElementById('blockCount').textContent = String(state.blocks.length);
+      container.innerHTML = '';
+
+      if (state.blocks.length === 0) {
+        container.innerHTML = '<div style="text-align:center;color:var(--sub);padding:20px;font-size:12px;">No blocks yet. Add a command block above or pick a Quick Template.</div>';
+        return;
+      }
+
+      state.blocks.forEach((blk, idx) => {
+        const card = document.createElement('div');
+        card.className = `block-card${blk.enabled ? '' : ' disabled'}`;
+        card.innerHTML = `
+          <div class="block-top">
+            <div class="block-badge-wrap">
+              <span class="block-idx">#${idx + 1}</span>
+              <span class="block-type-name">${escapeHtml(BLOCK_LABELS[blk.type] || blk.type)}</span>
+            </div>
+            <div class="block-actions">
+              <button class="icon-mini" data-act="toggle" title="Enable / Disable">${blk.enabled ? 'ON' : 'OFF'}</button>
+              <button class="icon-mini" data-act="up" title="Move Up">↑</button>
+              <button class="icon-mini" data-act="down" title="Move Down">↓</button>
+              <button class="icon-mini" data-act="dup" title="Duplicate">+</button>
+              <button class="icon-mini danger" data-act="del" title="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block-body">${renderBlockFields(blk)}</div>
+        `;
+
+        // Block action buttons
+        card.querySelectorAll('[data-act]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = btn.dataset.act;
+            if (act === 'toggle') {
+              blk.enabled = !blk.enabled;
+            } else if (act === 'up' && idx > 0) {
+              [state.blocks[idx - 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx - 1]];
+            } else if (act === 'down' && idx < state.blocks.length - 1) {
+              [state.blocks[idx + 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx + 1]];
+            } else if (act === 'dup') {
+              const clone = JSON.parse(JSON.stringify(blk));
+              clone.id = uid();
+              state.blocks.splice(idx + 1, 0, clone);
+            } else if (act === 'del') {
+              state.blocks.splice(idx, 1);
+            }
+            if (state.editMode === 'manual') state.editMode = 'sync';
+            renderAll();
+          });
+        });
+
+        // Block field bindings
+        card.querySelectorAll('[data-field]').forEach((inp) => {
+          const evt = inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(evt, () => {
+            const field = inp.dataset.field;
+            if (inp.dataset.bool === '1') {
+              blk.data[field] = inp.value === 'true';
+            } else {
+              blk.data[field] = inp.value;
+            }
+            if (state.editMode === 'manual') state.editMode = 'sync';
+            if (blk.type === 'echo' && field === 'style') {
+              renderBlocks();
+            }
+            if (blk.type === 'copy' && field === 'tool') {
+              renderBlocks();
+            }
+            if (blk.type === 'set' && field === 'mode') {
+              renderBlocks();
+            }
+            updateOutputOnly();
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function updateLineNumbers(text) {
+      const count = text.split(/\r?\n/).length;
+      const nums = [];
+      for (let i = 1; i <= count; i++) nums.push(i);
+      document.getElementById('lineNums').textContent = nums.join('\n');
+    }
+
+    function updateOutputOnly() {
+      const codeArea = document.getElementById('codeArea');
+      const code = state.editMode === 'sync' ? generateBatchCode() : state.manualCode;
+      if (state.editMode === 'sync') {
+        codeArea.value = code;
+      }
+
+      const lineCount = code.split(/\r?\n/).length;
+      const byteSize = new Blob([state.eol === 'crlf' ? code.replace(/\r?\n/g, '\r\n') : code]).size;
+      document.getElementById('codeStats').textContent = `${lineCount} lines · ${byteSize} bytes (${state.eol.toUpperCase()})`;
+      document.getElementById('syncStatus').textContent = state.editMode === 'sync' ? 'Synced with visual blocks' : 'Manual raw override active';
+
+      document.querySelectorAll('[data-editmode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.editmode === state.editMode);
+      });
+
+      updateLineNumbers(code);
+
+      // Linter
+      const lintBox = document.getElementById('linterBox');
+      const issues = runLinter(code);
+      lintBox.innerHTML = issues.map((it) => `
+        <div class="lint-item ${it.level}">
+          <strong>${it.level === 'err' ? '[ERR]' : it.level === 'warn' ? '[WARN]' : '[OK]'}</strong>
+          <span>${escapeHtml(it.msg)}</span>
+        </div>
+      `).join('');
+
+      savePersisted();
+    }
+
+    function renderSavedDropdown() {
+      const sel = document.getElementById('savedScriptsSelect');
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '{}'); } catch (_) {}
+      const names = Object.keys(map).sort();
+      sel.innerHTML = '<option value="">— Saved Scripts (' + names.length + ') —</option>' +
+        names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    }
+
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'lime');
+      document.documentElement.setAttribute('data-surface', state.surface || 'neumorph');
+      document.getElementById('toggleSurfaceBtn').textContent = state.surface === 'neumorph' ? 'Neumorph' : 'Flat';
+
+      document.getElementById('cfgFilename').value = state.filename;
+      document.getElementById('cfgTitle').value = state.title;
+      document.getElementById('cfgEndMode').value = state.endMode;
+      document.getElementById('cfgEol').value = state.eol;
+
+      document.getElementById('flgEchoOff').checked = Boolean(state.flags.echoOff);
+      document.getElementById('flgUtf8').checked = Boolean(state.flags.utf8);
+      document.getElementById('flgCdScript').checked = Boolean(state.flags.cdScript);
+      document.getElementById('flgDelayed').checked = Boolean(state.flags.delayed);
+      document.getElementById('flgAdmin').checked = Boolean(state.flags.admin);
+      document.getElementById('flgCls').checked = Boolean(state.flags.cls);
+
+      renderBlocks();
+      if (state.editMode === 'manual' && state.manualCode) {
+        document.getElementById('codeArea').value = state.manualCode;
+      }
+      updateOutputOnly();
+    }
+
+    // ===== BOOTSTRAP =====
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPersisted();
+      renderSavedDropdown();
+      renderAll();
+
+      // Theme & Surface
+      document.getElementById('cycleThemeBtn').addEventListener('click', () => {
+        const idx = THEMES.indexOf(state.theme);
+        state.theme = THEMES[(idx + 1) % THEMES.length];
+        renderAll();
+        showToast(`Theme: ${state.theme.toUpperCase()}`);
+      });
+      document.getElementById('toggleSurfaceBtn').addEventListener('click', () => {
+        state.surface = state.surface === 'neumorph' ? 'flat' : 'neumorph';
+        renderAll();
+      });
+
+      // Templates
+      document.querySelectorAll('[data-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tpl = TEMPLATES[btn.dataset.tpl];
+          if (!tpl) return;
+          state.filename = tpl.filename;
+          state.title = tpl.title;
+          state.endMode = tpl.endMode;
+          state.flags = { ...tpl.flags };
+          state.blocks = JSON.parse(JSON.stringify(tpl.blocks)).map((b) => ({ ...b, id: uid() }));
+          state.editMode = 'sync';
+          renderAll();
+          showToast(`Loaded: ${tpl.title}`);
+        });
+      });
+
+      // Header inputs & flags
+      document.getElementById('cfgFilename').addEventListener('input', (e) => { state.filename = e.target.value; savePersisted(); });
+      document.getElementById('cfgTitle').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        if (state.editMode === 'manual') state.editMode = 'sync';
+        updateOutputOnly();
+      });
+      document.getElementById('cfgEndMode').addEventListener('change', (e) => {
+        state.endMode = e.target.value;
+        if (state.editMode === 'manual') state.editMode = 'sync';
+        updateOutputOnly();
+      });
+      document.getElementById('cfgEol').addEventListener('change', (e) => {
+        state.eol = e.target.value;
+        updateOutputOnly();
+      });
+
+      [
+        ['flgEchoOff', 'echoOff'],
+        ['flgUtf8', 'utf8'],
+        ['flgCdScript', 'cdScript'],
+        ['flgDelayed', 'delayed'],
+        ['flgAdmin', 'admin'],
+        ['flgCls', 'cls']
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.flags[key] = e.target.checked;
+          if (state.editMode === 'manual') state.editMode = 'sync';
+          updateOutputOnly();
+        });
+      });
+
+      // Add block chips
+      document.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.add;
+          state.blocks.push({ id: uid(), type, enabled: true, data: defaultBlockData(type) });
+          if (state.editMode === 'manual') state.editMode = 'sync';
+          renderAll();
+        });
+      });
+
+      document.getElementById('clearBlocksBtn').addEventListener('click', () => {
+        state.blocks = [];
+        state.editMode = 'sync';
+        renderAll();
+      });
+
+      // Code editor sync / manual
+      const codeArea = document.getElementById('codeArea');
+      codeArea.addEventListener('input', () => {
+        state.editMode = 'manual';
+        state.manualCode = codeArea.value;
+        updateOutputOnly();
+      });
+      codeArea.addEventListener('scroll', () => {
+        document.getElementById('lineNums').scrollTop = codeArea.scrollTop;
+      });
+
+      document.querySelectorAll('[data-editmode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editMode = btn.dataset.editmode;
+          if (state.editMode === 'manual' && !state.manualCode) {
+            state.manualCode = codeArea.value;
+          }
+          updateOutputOnly();
+        });
+      });
+
+      // Copy & Download .bat
+      document.getElementById('copyBatBtn').addEventListener('click', async () => {
+        const raw = codeArea.value;
+        const finalStr = state.eol === 'crlf' ? raw.replace(/\r?\n/g, '\r\n') : raw;
+        try {
+          await navigator.clipboard.writeText(finalStr);
+          showToast('Batch code copied');
+        } catch (_) {
+          codeArea.select();
+          document.execCommand('copy');
+          showToast('Batch code copied');
+        }
+      });
+
+      document.getElementById('downloadBatBtn').addEventListener('click', () => {
+        const raw = codeArea.value;
+        const finalStr = state.eol === 'crlf' ? raw.replace(/\r?\n/g, '\r\n') : raw;
+        let fname = (state.filename || 'script.bat').trim().replace(/[<>:"/\\|?*]/g, '_');
+        if (!/\.(bat|cmd)$/i.test(fname)) fname += '.bat';
+
+        const blob = new Blob([finalStr], { type: 'application/x-bat;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${fname}`);
+      });
+
+      // Local script presets save / load / delete
+      document.getElementById('saveLocalBtn').addEventListener('click', () => {
+        const name = prompt('Preset name:', state.title || state.filename);
+        if (!name || !name.trim()) return;
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '{}'); } catch (_) {}
+        map[name.trim()] = JSON.parse(JSON.stringify(state));
+        localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(map));
+        renderSavedDropdown();
+        document.getElementById('savedScriptsSelect').value = name.trim();
+        showToast(`Saved "${name.trim()}"`);
+      });
+
+      document.getElementById('savedScriptsSelect').addEventListener('change', (e) => {
+        const name = e.target.value;
+        if (!name) return;
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '{}'); } catch (_) {}
+        if (map[name]) {
+          state = { ...state, ...map[name] };
+          renderAll();
+          showToast(`Loaded "${name}"`);
+        }
+      });
+
+      document.getElementById('delLocalBtn').addEventListener('click', () => {
+        const sel = document.getElementById('savedScriptsSelect');
+        const name = sel.value;
+        if (!name) return showToast('Select a saved script first');
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '{}'); } catch (_) {}
+        delete map[name];
+        localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(map));
+        renderSavedDropdown();
+        showToast(`Deleted "${name}"`);
+      });
+
+      // Export / Import JSON config
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(state.filename || 'bat-forge').replace(/\.(bat|cmd)$/i, '')}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON config exported');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importJsonFile').click();
+      });
+
+      document.getElementById('importJsonFile').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            state = {
+              ...state,
+              ...parsed,
+              flags: { ...state.flags, ...(parsed.flags || {}) },
+              blocks: Array.isArray(parsed.blocks) ? parsed.blocks : state.blocks
+            };
+            renderAll();
+            showToast('JSON config imported');
+          } catch (_) {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+    });
+  </script>
+</body>
+</html>
