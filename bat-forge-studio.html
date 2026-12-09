@@ -677,6 +677,83 @@
       .code-shell { min-height:300px; max-height:48vh; }
     }
 
+  
+    /* ===== 2.2 FIT-TO-SCREEN + COMPACT DENSITY ===== */
+    @media (min-width:1121px) {
+      .workspace { padding:8px 14px 8px; gap:12px; }
+      .workspace > .col { gap:8px; padding:0 3px 2px 0; overflow:hidden; }
+      .card { padding:9px 11px; gap:7px; border-radius:10px; }
+      .card-head { min-height:23px; padding-bottom:5px; }
+      .card-title { font-size:10px; }
+      .tpl-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+      .tpl-btn { padding:6px 7px; min-height:42px; }
+      .tpl-btn strong { font-size:9px; }
+      .tpl-btn span { font-size:8px; }
+      .saved-row { gap:5px; }
+      .saved-row .sel { max-width:130px; }
+      .grid-3,.grid-2 { gap:6px; }
+      .field { gap:3px; }
+      .field label { font-size:8px; }
+      .inp,.sel,.ta { padding:5px 7px; font-size:10px; min-height:27px; }
+      .flags-grid { gap:4px; }
+      .flag-item { padding:5px 7px; font-size:9px; min-height:27px; }
+      .flag-item code { font-size:8px; }
+      .beginner-guide { padding:5px 7px; gap:5px; }
+      .guide-num { flex-basis:17px; height:17px; font-size:9px; }
+      .guide-step b { font-size:8px; }
+      .guide-step span,.section-intro { font-size:8px; }
+      .block-help { display:none; }
+      .blocks-list { gap:5px; }
+      .block-card { padding:6px 8px; gap:5px; border-radius:8px; }
+      .block-top { min-height:20px; }
+      .block-type-name { font-size:9px; }
+      .icon-mini { width:20px; height:20px; font-size:9px; }
+      .block-body .grid-2,.block-body .grid-3 { gap:5px; }
+      .block-body .ta { min-height:40px; }
+      .palette-bar { gap:4px; }
+      .add-chip { padding:5px 7px; min-height:25px; font-size:9px; }
+      .editor-tools { padding:5px; gap:5px; }
+      .editor-tools .inp { min-height:25px; }
+      .tool-btn { padding:5px 7px; font-size:9px; }
+      .code-shell { min-height:0; max-height:none; flex:1 1 auto; }
+      .sticky-col > .card:first-child { flex:1 1 auto; min-height:0; }
+      .sticky-col > .card:not(:first-child) { flex:0 0 auto; }
+      .diagnostic-grid { gap:5px; }
+      .diag-stat { padding:5px 7px; }
+      .diag-stat strong { font-size:14px; }
+      .audit-item { padding:5px 7px; font-size:9px; }
+      .variable-list { gap:4px; }
+      .variable-item { padding:4px 6px; font-size:8px; }
+      .linter-list { gap:4px; }
+      .lint-item { padding:5px 7px; font-size:9px; }
+      .ide-statusbar { padding:4px 12px; font-size:8px; }
+    }
+    @media (min-width:1121px) and (max-height:820px) {
+      .workspace { padding-top:5px; padding-bottom:5px; gap:8px; }
+      .workspace > .col { gap:6px; }
+      .card { padding:7px 9px; gap:5px; }
+      .tpl-btn { min-height:35px; padding:4px 6px; }
+      .code-shell { min-height:0; }
+      .beginner-guide,.section-intro { display:none; }
+      .block-card { padding:5px 7px; }
+    }
+    .language-select { width:auto; min-width:70px; padding:6px 8px; }
+    .guide-overlay { position:fixed; inset:0; z-index:200; display:none; place-items:center; padding:18px; background:rgba(3,7,12,.72); backdrop-filter:blur(8px); }
+    .guide-overlay.open { display:grid; }
+    .guide-dialog { width:min(680px,100%); max-height:min(82vh,720px); overflow:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:0 24px 80px #0009; }
+    .guide-dialog h2 { margin:0; color:var(--accent); font-size:14px; }
+    .guide-tabs { display:flex; gap:7px; margin:14px 0; }
+    .guide-tabs button { border:1px solid var(--border); background:var(--item); color:var(--text); padding:7px 12px; border-radius:7px; cursor:pointer; }
+    .guide-tabs button.active { border-color:var(--accent); color:var(--accent); }
+    .guide-content { font-size:12px; line-height:1.6; color:var(--text); }
+    .guide-content h3 { color:var(--accent); font-size:11px; margin:13px 0 4px; }
+    .guide-content p { margin:5px 0; color:var(--sub); }
+    .guide-content code { color:var(--accent); font-family:var(--font-mono); }
+    @media(max-width:1120px) {
+      .workspace { overflow:visible; height:auto; }
+      .workspace > .col { overflow:visible; height:auto; }
+    }
+
   </style>
 </head>
 <body>
@@ -689,6 +766,8 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <select id="languageSelect" class="sel language-select" aria-label="Interface language" title="Interface language"><option value="en">ENG</option><option value="es">ESP</option></select>
+      <button id="helpGuideBtn" class="btn sm" type="button" title="Open the beginner and technical guide">? Guide</button>
       <button id="cycleThemeBtn" class="btn sm" type="button" title="Cambiar color de acento">Theme</button>
       <button id="toggleSurfaceBtn" class="btn sm" type="button" title="Alternar Neumorph / Flat">Neumorph</button>
       <button id="exportJsonBtn" class="btn sm" type="button">Export JSON</button>
@@ -893,6 +972,25 @@
     <span>STATIC ANALYSIS · OFFLINE WORKSPACE</span>
   </div>
 
+  <div id="helpOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-dialog">
+      <div class="card-head"><h2 id="guideTitle">BAT//FORGE Guide</h2><button id="closeGuideBtn" class="btn sm" type="button">Close ✕</button></div>
+      <div class="guide-tabs"><button type="button" class="active" data-guide-tab="beginner">Beginner</button><button type="button" data-guide-tab="technical">Technical</button></div>
+      <div id="guideBeginner" class="guide-content">
+        <h3>Build your first BAT</h3><p>1. Pick a template or start blank. A template is a ready-made starting point.</p>
+        <p>2. Add actions such as showing a message, copying files or opening an app.</p>
+        <p>3. Fill in the fields. The code preview updates automatically.</p>
+        <p>4. Check warnings, then choose Download .bat. Run the file only if you trust what it does.</p>
+        <h3>What is a block?</h3><p>A block is one task in your script. The arrows change its order. ON/OFF temporarily enables or disables it. + duplicates it. ✕ removes it.</p>
+      </div>
+      <div id="guideTechnical" class="guide-content" hidden>
+        <h3>Execution model</h3><p>Blocks are converted into Windows CMD/Batch commands. Builder Sync regenerates the preview from the visual blocks; Manual Edit lets you modify the generated source directly.</p>
+        <p><code>SET</code> assigns environment variables. <code>IF EXIST</code> checks paths. <code>FOR</code> iterates over matching items. <code>ERRORLEVEL</code> carries process exit status.</p>
+        <h3>Important flags</h3><p><code>Delayed Expansion</code> enables <code>!VAR!</code> expansion inside parenthesized blocks. <code>Robocopy /MIR</code> mirrors a destination and can delete destination-only files.</p>
+        <p>The Safety Audit is heuristic static analysis. It does not execute the BAT and cannot prove a script is safe. Review destructive operations and external commands before running.</p>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast">Copied</div>
 
   <script>
@@ -1564,7 +1662,7 @@
               <button class="icon-mini danger" data-act="del" title="Remove">✕</button>
             </div>
           </div>
-          <div class="block-help">${escapeHtml(BLOCK_HELP[blk.type] || "Configure this step below.")}</div>
+          <div class="block-help" title="${escapeHtml(BLOCK_HELP[blk.type] || "Configure this step below.")}">${escapeHtml(BLOCK_HELP[blk.type] || "Configure this step below.")}</div>
           <div class="block-body">${renderBlockFields(blk)}</div>
         `;
 
@@ -1809,11 +1907,49 @@
       });
     }
 
+
+    const UI_TEXT = {"Windows Batch Script Builder":"Generador de scripts Batch para Windows","Visual block composer · Live linter · CRLF export · 100% offline":"Constructor visual · Analizador en vivo · Exportación CRLF · 100% offline","Theme":"Tema","Neumorph":"Neumorfismo","Flat":"Plano","Export JSON":"Exportar JSON","Import JSON":"Importar JSON","Copy .bat":"Copiar .bat","Download .bat":"Descargar .bat","? Guide":"? Guía","1. Quick Templates":"1. Plantillas rápidas","— Saved Scripts —":"— Scripts guardados —","Save":"Guardar","Del":"Borrar","Blank Tactical":"Plantilla vacía","Base limpia + UTF-8":"Base limpia + UTF-8","Robocopy Backup":"Copia de seguridad Robocopy","Espejo / incremental con log":"Espejo / incremental con registro","Source Bundle":"Paquete de código","Junta código a un .txt":"Reúne código en un .txt","Server Watchdog":"Vigilancia del servidor","Auto-restart si cae .exe":"Reinicio automático si cae el .exe","Multi-App Launch":"Lanzador de aplicaciones","Abre apps y carpetas":"Abre aplicaciones y carpetas","Logs & Temp Clean":"Limpieza de registros y temporales","Borra .rpt/.log/.tmp viejos":"Borra archivos antiguos","2. Script Header & Environment":"2. Archivo y entorno","Output File":"Archivo de salida","Console Title":"Título de consola","End Behavior":"Al finalizar","Pause (press any key)":"Pausar (presioná una tecla)","Wait 5s & Exit":"Esperar 5 s y salir","Exit Immediately":"Salir inmediatamente","Suppress command echo":"Ocultar comandos","UTF-8 encoding (acentos/ñ)":"Codificación UTF-8 (acentos/ñ)","Work in script folder":"Usar carpeta del script","Delayed expansion":"Expansión retardada","Require Admin (UAC)":"Requerir administrador (UAC)","Clear screen on start":"Limpiar pantalla al iniciar","3. Build your script":"3. Construí tu script","3. Command Blocks":"3. Bloques de comandos","Clear All":"Borrar todo","Find a step":"Buscar una acción","Search steps…":"Buscar acciones…","Choose an action":"Elegí una acción","Add the things you want the BAT to do.":"Agregá lo que querés que haga el BAT.","Set the details":"Configurá los detalles","Fill in the fields. You don't need to write code.":"Completá los campos. No necesitás escribir código.","Download your BAT":"Descargá tu BAT","Check the preview, then use Download .bat.":"Revisá la vista previa y descargá el .bat.","Start with the common actions below. Each one becomes a step in your script. Use the arrows to change the order.":"Empezá con las acciones habituales. Cada una será un paso del script. Usá las flechas para cambiar el orden.","+ Show a message":"+ Mostrar un mensaje","+ Ask for input":"+ Pedir un dato","+ Check a file or folder":"+ Comprobar archivo o carpeta","+ Copy files":"+ Copiar archivos","+ Open something":"+ Abrir algo","+ Wait":"+ Esperar","Advanced actions · for more control":"Acciones avanzadas · más opciones","+ Delete files":"+ Eliminar archivos","+ Close a program":"+ Cerrar un programa","+ Repeat for files":"+ Repetir por archivos","+ Create a menu":"+ Crear un menú","+ PowerShell command":"+ Comando PowerShell","+ Raw Batch code":"+ Código Batch manual","Live .BAT Output":"Vista previa del .BAT","Builder Sync":"Sincronizar constructor","Manual Edit":"Edición manual","Find in script… (Ctrl+F)":"Buscar en el script… (Ctrl+F)","Find next":"Siguiente","Replace with…":"Reemplazar por…","Replace":"Reemplazar","Format":"Formato","Word wrap: Off":"Ajuste de línea: No","Word wrap: On":"Ajuste de línea: Sí","Static Safety Audit":"Auditoría de seguridad estática","Analysis only · Nothing is executed":"Solo análisis · No se ejecuta nada","HIGH RISK":"RIESGO ALTO","WARNINGS":"ADVERTENCIAS","VARIABLES":"VARIABLES","Variable Explorer":"Explorador de variables","Assignments and references":"Asignaciones y referencias","Batch Safety & Syntax Linter":"Analizador de sintaxis y seguridad Batch","ENGINE READY":"MOTOR LISTO","STATIC ANALYSIS · OFFLINE WORKSPACE":"ANÁLISIS ESTÁTICO · ENTORNO OFFLINE","Style":"Estilo","Standard Line":"Línea estándar","Boxed Banner":"Cartel enmarcado","Empty Line (echo.)":"Línea vacía (echo.)","Message Text":"Texto del mensaje","Mode":"Modo","Static Value":"Valor fijo","User Input (/p)":"Dato ingresado por usuario (/p)","Variable Name":"Nombre de variable","Prompt Text":"Texto de solicitud","Value":"Valor","Condition":"Condición","IF NOT EXIST":"SI NO EXISTE","IF EXIST":"SI EXISTE","Target File / Folder":"Archivo o carpeta objetivo","Command if True":"Comando si se cumple","Engine":"Método","Robocopy /E (Incremental)":"Robocopy /E (incremental)","Robocopy /MIR (Mirror)":"Robocopy /MIR (espejo)","XCOPY Folder":"Carpeta XCOPY","COPY Single File":"Copiar un archivo","Source":"Origen","Destination":"Destino","Exclude Directories (/XD, space-separated)":"Excluir carpetas (/XD, separadas por espacios)","File / Wildcard Pattern":"Archivo / patrón comodín","Scope":"Alcance","Current folder only (/F /Q)":"Solo carpeta actual (/F /Q)","Recursive subfolders (/F /S /Q)":"También subcarpetas (/F /S /Q)","Path":"Ruta","Arguments":"Argumentos","Wait for app to close":"Esperar a que cierre la aplicación","Process Image Name":"Nombre del proceso","Force close (/F /T)":"Forzar cierre (/F /T)","Seconds":"Segundos","File Pattern":"Patrón de archivos","Recursive":"Recursivo","Command to run for each file":"Comando para cada archivo","PowerShell Command":"Comando PowerShell","Custom Batch Code":"Código Batch personalizado","No blocks yet. Add a command block above or pick a Quick Template.":"Todavía no hay bloques. Agregá una acción o elegí una plantilla.","No high-risk patterns detected by the static checks.":"El análisis estático no detectó patrones de riesgo alto.","This is heuristic analysis, not a guarantee that a script is safe.":"Es un análisis heurístico, no garantiza que el script sea seguro.","No variables detected. Add SET statements or %VARIABLE% references.":"No se detectaron variables. Agregá instrucciones SET o referencias %VARIABLE%.","BAT//FORGE Guide":"Guía de BAT//FORGE","Close ✕":"Cerrar ✕","Beginner":"Principiante","Technical":"Técnica","Build your first BAT":"Creá tu primer BAT","Pick a template or start blank. A template is a ready-made starting point.":"Elegí una plantilla o empezá de cero. Una plantilla es un punto de partida listo para usar.","Add actions such as showing a message, copying files or opening an app.":"Agregá acciones como mostrar mensajes, copiar archivos o abrir aplicaciones.","Fill in the fields. The code preview updates automatically.":"Completá los campos. La vista previa del código se actualiza automáticamente.","Check warnings, then choose Download .bat. Run the file only if you trust what it does.":"Revisá las advertencias y elegí Descargar .bat. Ejecutalo solo si confiás en lo que hace.","What is a block?":"¿Qué es un bloque?","A block is one task in your script. The arrows change its order. ON/OFF temporarily enables or disables it. + duplicates it. ✕ removes it.":"Un bloque es una tarea del script. Las flechas cambian el orden. ON/OFF lo activa o desactiva. + lo duplica. ✕ lo elimina.","Execution model":"Modelo de ejecución","Blocks are converted into Windows CMD/Batch commands. Builder Sync regenerates the preview from the visual blocks; Manual Edit lets you modify the generated source directly.":"Los bloques se convierten en comandos CMD/Batch de Windows. Sincronizar reconstruye la vista previa; Edición manual permite modificar el código directamente.","Important flags":"Opciones importantes","The Safety Audit is heuristic static analysis. It does not execute the BAT and cannot prove a script is safe. Review destructive operations and external commands before running.":"La auditoría usa análisis estático heurístico. No ejecuta el BAT ni puede garantizar que sea seguro. Revisá operaciones destructivas y comandos externos antes de ejecutarlo."};
+    let uiLanguage = localStorage.getItem('bat_forge_language') || 'en';
+    function applyLanguage() {
+      const lang = uiLanguage;
+      const map = lang === 'es' ? UI_TEXT : {};
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const raw=node.nodeValue, trimmed=raw.trim();
+        if(map[trimmed]) node.nodeValue=raw.replace(trimmed,map[trimmed]);
+      });
+      document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+        ['placeholder','title','aria-label'].forEach(attr=>{
+          const value=el.getAttribute(attr); if(value && map[value]) el.setAttribute(attr,map[value]);
+        });
+      });
+      const select=document.getElementById('languageSelect'); if(select) select.value=lang;
+      document.documentElement.lang=lang;
+    }
+    function setGuideTab(tab) {
+      document.querySelectorAll('[data-guide-tab]').forEach(b=>b.classList.toggle('active',b.dataset.guideTab===tab));
+      document.getElementById('guideBeginner').hidden=tab!=='beginner';
+      document.getElementById('guideTechnical').hidden=tab!=='technical';
+    }
+
     // ===== BOOTSTRAP =====
     document.addEventListener('DOMContentLoaded', () => {
       loadPersisted();
+
+      document.getElementById('languageSelect').value = uiLanguage;
+      document.getElementById('languageSelect').addEventListener('change', e => {
+        uiLanguage=e.target.value; localStorage.setItem('bat_forge_language',uiLanguage);
+        applyLanguage(); renderBlocks(); updateOutputOnly(); applyLanguage();
+      });
+      document.getElementById('helpGuideBtn').addEventListener('click',()=>{document.getElementById('helpOverlay').classList.add('open');setGuideTab('beginner');});
+      document.getElementById('closeGuideBtn').addEventListener('click',()=>document.getElementById('helpOverlay').classList.remove('open'));
+      document.getElementById('helpOverlay').addEventListener('click',e=>{if(e.target.id==='helpOverlay') e.currentTarget.classList.remove('open');});
+      document.querySelectorAll('[data-guide-tab]').forEach(b=>b.addEventListener('click',()=>setGuideTab(b.dataset.guideTab)));
+
       renderSavedDropdown();
       renderAll();
+      applyLanguage();
 
       // Theme & Surface
       document.getElementById('cycleThemeBtn').addEventListener('click', () => {
@@ -1839,6 +1975,7 @@
           state.blocks = JSON.parse(JSON.stringify(tpl.blocks)).map((b) => ({ ...b, id: uid() }));
           state.editMode = 'sync';
           renderAll();
+          applyLanguage();
           showToast(`Loaded: ${tpl.title}`);
         });
       });
@@ -1882,6 +2019,7 @@
           state.blocks.push({ id: uid(), type, enabled: true, data: defaultBlockData(type) });
           if (state.editMode === 'manual') state.editMode = 'sync';
           renderAll();
+          applyLanguage();
         });
       });
 
@@ -2053,6 +2191,7 @@
               blocks: Array.isArray(parsed.blocks) ? parsed.blocks : state.blocks
             };
             renderAll();
+            applyLanguage();
             showToast('JSON config imported');
           } catch (_) {
             showToast('Invalid JSON file');
