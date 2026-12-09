@@ -585,6 +585,59 @@
       .ide-statusbar { padding:7px 10px; font-size:9px; }
     }
 
+  
+    /* ===== 2.1 ALIGNMENT + BEGINNER-FIRST WORKSPACE ===== */
+    :root { scroll-padding-top: 88px; }
+    .workspace {
+      width:min(100%, 1840px);
+      max-width:1840px;
+      grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+      gap:16px;
+      padding:16px clamp(14px, 2vw, 28px) 34px;
+      align-items:start;
+    }
+    .workspace > .col { min-width:0; width:100%; gap:14px; }
+    .workspace > .col > .card { width:100%; min-width:0; }
+    .sticky-col { position:sticky; top:76px; align-self:start; }
+    .card { padding:15px; border-radius:12px; gap:12px; }
+    .card-head { min-height:31px; }
+    .card-title { line-height:1.35; }
+    .beginner-guide {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+      padding:10px; border:1px solid var(--border); border-radius:9px;
+      background:linear-gradient(120deg,var(--muted),var(--item));
+    }
+    .guide-step { display:flex; gap:8px; align-items:flex-start; min-width:0; }
+    .guide-num { display:grid; place-items:center; flex:0 0 22px; height:22px; border-radius:7px; background:var(--accent); color:var(--accent-text); font:800 11px var(--font-mono); }
+    .guide-step b { display:block; color:var(--text); font-size:10px; margin-bottom:2px; }
+    .guide-step span { display:block; color:var(--sub); font-size:9px; line-height:1.4; }
+    .palette-group { display:flex; flex-wrap:wrap; gap:6px; }
+    .palette-advanced { border:1px solid var(--border); border-radius:9px; padding:8px 9px; background:var(--muted); }
+    .palette-advanced summary { cursor:pointer; color:var(--sub); font-size:10px; font-weight:800; letter-spacing:.04em; }
+    .palette-advanced .palette-bar { margin-top:9px; }
+    .add-chip { padding:7px 10px; min-height:31px; }
+    .add-chip.basic { border-color:color-mix(in srgb,var(--accent) 32%,var(--border)); }
+    .block-help { color:var(--sub); font-size:10px; line-height:1.4; margin-top:-5px; }
+    .section-intro { color:var(--sub); font-size:10px; line-height:1.5; }
+    .editor-tools { display:grid; grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr) auto auto auto; align-items:center; }
+    .editor-tools .inp { min-width:0; width:100%; }
+    .code-shell { min-width:0; width:100%; }
+    #codeArea { min-width:0; width:0; }
+    .diagnostic-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .variable-item { min-width:0; }
+    @media(max-width:1120px) {
+      .workspace { grid-template-columns:minmax(0,1fr); }
+      .sticky-col { position:static; }
+    }
+    @media(max-width:700px) {
+      .workspace { padding:10px; gap:10px; }
+      .beginner-guide { grid-template-columns:1fr; }
+      .editor-tools { grid-template-columns:1fr 1fr; }
+      .editor-tools .inp { grid-column:span 2; }
+      .editor-tools button { min-height:34px; }
+      .diagnostic-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+
   </style>
 </head>
 <body>
@@ -693,24 +746,35 @@
 
 
         <div class="field">
-          <label for="blockSearch">Filter command blocks</label>
-          <input id="blockSearch" class="inp palette-search" type="search" placeholder="Search blocks by type or content…">
+          <label for="blockSearch">Find a step</label>
+          <input id="blockSearch" class="inp palette-search" type="search" placeholder="Search steps…">
         </div>
 
-        <div class="palette-bar">
-          <button class="add-chip" data-add="echo" type="button">+ Echo / Banner</button>
-          <button class="add-chip" data-add="set" type="button">+ Variable (SET)</button>
-          <button class="add-chip" data-add="if_exist" type="button">+ Check Path</button>
-          <button class="add-chip" data-add="copy" type="button">+ Copy / Robocopy</button>
-          <button class="add-chip" data-add="del" type="button">+ Delete Files</button>
-          <button class="add-chip" data-add="start" type="button">+ Start App</button>
-          <button class="add-chip" data-add="kill" type="button">+ Kill Process</button>
-          <button class="add-chip" data-add="wait" type="button">+ Timeout</button>
-          <button class="add-chip" data-add="loop" type="button">+ FOR Loop</button>
-          <button class="add-chip" data-add="menu" type="button">+ Choice Menu</button>
-          <button class="add-chip" data-add="ps" type="button">+ PowerShell</button>
-          <button class="add-chip" data-add="raw" type="button">+ Raw Batch</button>
+        <div class="beginner-guide" aria-label="How to build a script">
+          <div class="guide-step"><b class="guide-num">1</b><div><b>Choose an action</b><span>Add the things you want the BAT to do.</span></div></div>
+          <div class="guide-step"><b class="guide-num">2</b><div><b>Set the details</b><span>Fill in the fields. You don't need to write code.</span></div></div>
+          <div class="guide-step"><b class="guide-num">3</b><div><b>Download your BAT</b><span>Check the preview, then use Download .bat.</span></div></div>
         </div>
+        <div class="section-intro">Start with the common actions below. Each one becomes a step in your script. Use the arrows to change the order.</div>
+        <div class="palette-bar">
+          <button class="add-chip basic" data-add="echo" title="Show a message in the command window" type="button">+ Show a message</button>
+          <button class="add-chip basic" data-add="set" title="Ask the person running the BAT to enter text" type="button">+ Ask for input</button>
+          <button class="add-chip basic" data-add="if_exist" title="Check whether a file or folder exists" type="button">+ Check a file or folder</button>
+          <button class="add-chip basic" data-add="copy" title="Copy files or folders to another location" type="button">+ Copy files</button>
+          <button class="add-chip basic" data-add="start" title="Open a program, file, or folder" type="button">+ Open something</button>
+          <button class="add-chip basic" data-add="wait" title="Wait before continuing" type="button">+ Wait</button>
+        </div>
+        <details class="palette-advanced">
+          <summary>Advanced actions · for more control</summary>
+          <div class="palette-bar">
+            <button class="add-chip" data-add="del" title="Delete selected files" type="button">+ Delete files</button>
+            <button class="add-chip" data-add="kill" title="Close a running process" type="button">+ Close a program</button>
+            <button class="add-chip" data-add="loop" title="Repeat an action for matching files" type="button">+ Repeat for files</button>
+            <button class="add-chip" data-add="menu" title="Create a numbered choice menu" type="button">+ Create a menu</button>
+            <button class="add-chip" data-add="ps" title="Run a PowerShell command" type="button">+ PowerShell command</button>
+            <button class="add-chip" data-add="raw" title="Write raw Batch commands manually" type="button">+ Raw Batch code</button>
+          </div>
+        </details>
 
         <div id="blocksList" class="blocks-list"></div>
       </section>
@@ -861,6 +925,21 @@
       menu: 'Choice Menu',
       ps: 'PowerShell One-Liner',
       raw: 'Raw Batch Code'
+    };
+
+    const BLOCK_HELP = {
+      echo: "Displays a message in the command window.",
+      set: "Stores a value or asks the person running the script to type one.",
+      if_exist: "Checks whether a file or folder exists before continuing.",
+      copy: "Copies files or folders. Mirror mode can also delete destination files that are not in the source.",
+      del: "Deletes files matching the selected path or pattern. Check the target carefully.",
+      start: "Opens a program, file, or folder.",
+      kill: "Attempts to close a running program.",
+      wait: "Pauses the script for the selected number of seconds.",
+      loop: "Repeats a command for each matching file.",
+      menu: "Shows a numbered menu and runs the selected action.",
+      ps: "Runs a PowerShell command from the Batch script.",
+      raw: "Inserts commands exactly as written."
     };
 
     const TEMPLATES = {
@@ -1446,6 +1525,7 @@
               <button class="icon-mini danger" data-act="del" title="Remove">✕</button>
             </div>
           </div>
+          <div class="block-help">${escapeHtml(BLOCK_HELP[blk.type] || "Configure this step below.")}</div>
           <div class="block-body">${renderBlockFields(blk)}</div>
         `;
 
@@ -1640,7 +1720,7 @@
     function renderVariableExplorer(code) {
       const assignments = new Map();
       const refs = new Map();
-      const assignmentRe = /^\s*set\s+"?([A-Za-z_][A-Za-z0-9_]*)=/i;
+      const assignmentRe = /^\s*set\s+(?:\/p\s+)?"?([A-Za-z_][A-Za-z0-9_]*)=/i;
       const referenceRe = /%([A-Za-z_][A-Za-z0-9_]*)%|!([A-Za-z_][A-Za-z0-9_]*)!/g;
       code.split(/\r?\n/).forEach(line => {
         const match = line.match(assignmentRe);
